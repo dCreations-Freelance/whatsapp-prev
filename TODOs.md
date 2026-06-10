@@ -1,0 +1,122 @@
+# TODOs
+
+Proyecto: sistema interno de preventa por WhatsApp con IA.
+
+Regla central del MVP: la IA no confirma pedidos automaticamente; todo pedido generado queda pendiente de revision humana.
+
+## Fase 0 - Entorno
+
+- [x] Crear proyecto Laravel dentro de `app`.
+- [x] Configurar Docker propio sin Laravel Sail.
+- [x] Configurar servicios Docker: PHP-FPM, Nginx y MariaDB.
+- [x] Configurar `.env.example` para entorno local Docker.
+- [x] Instalar Laravel Breeze con Blade.
+- [x] Crear layout inicial de panel interno.
+- [ ] Validar arranque completo con Docker.
+- [ ] Documentar comandos finales de uso local.
+
+## Fase 1 - Base Del Sistema
+
+- [x] Crear dashboard inicial protegido por login.
+- [x] Crear navegacion principal: Dashboard, Clientes, Pedidos, Mensajes, Importar y Configuracion.
+- [x] Crear modelos base del MVP.
+- [x] Crear migraciones base del MVP.
+- [x] Crear servicios base de WhatsApp e IA.
+- [x] Crear acciones base de negocio.
+- [x] Crear seed de usuario administrador inicial.
+- [x] Revisar bloqueo de usuarios inactivos.
+
+## Fase 2 - Clientes
+
+- [ ] Crear CRUD de clientes.
+- [ ] Validar nombre obligatorio.
+- [ ] Validar telefono obligatorio y formato.
+- [ ] Validar dia fijo de visita/pedido.
+- [ ] Gestionar consentimiento.
+- [ ] Activar/desactivar clientes.
+- [ ] Crear detalle de cliente con historial de mensajes y pedidos.
+
+## Fase 3 - Importacion Desde Excel/CSV
+
+- [x] Definir columnas esperadas.
+- [x] Crear subida de archivo.
+- [x] Crear vista previa.
+- [x] Validar filas con errores.
+- [x] Detectar telefonos duplicados.
+- [x] Confirmar importacion.
+- [x] Registrar errores de importacion.
+
+## Fase 4 - Pedidos
+
+- [ ] Crear bandeja de pedidos pendientes.
+- [ ] Crear vista de revision de pedido.
+- [ ] Mostrar pedido habitual, mensaje original e interpretacion IA.
+- [ ] Permitir editar pedido final.
+- [ ] Aprobar pedido.
+- [ ] Marcar pedido como dudoso.
+- [ ] Descartar pedido.
+- [ ] Registrar usuario y fecha de revision.
+
+## Fase 5 - WhatsApp
+
+- [ ] Configurar credenciales reales de WhatsApp Business Cloud API.
+- [ ] Crear envio real de plantilla de primer recordatorio.
+- [ ] Crear envio real de plantilla de segundo recordatorio.
+- [ ] Crear webhook de verificacion.
+- [ ] Crear webhook de recepcion de mensajes.
+- [ ] Registrar estados: enviado, entregado, leido y error.
+- [ ] Normalizar errores de WhatsApp.
+- [ ] Crear tests con payloads de ejemplo.
+
+## Fase 6 - Recordatorios
+
+- [ ] Crear comando programado diario.
+- [ ] Buscar clientes activos con visita/pedido ese dia.
+- [ ] Excluir clientes sin consentimiento aprobado.
+- [ ] Enviar primer recordatorio.
+- [ ] Detectar clientes sin respuesta.
+- [ ] Enviar segundo recordatorio.
+- [ ] Marcar no respondido si sigue sin respuesta.
+- [ ] Configurar Laravel Scheduler en Docker/cron.
+
+## Fase 7 - IA
+
+- [ ] Configurar proveedor IA real.
+- [ ] Crear prompt base de interpretacion.
+- [ ] Enviar contexto del cliente a IA.
+- [ ] Validar salida JSON.
+- [ ] Detectar confirmacion, modificacion, cancelacion, pregunta, ambiguedad e irrelevancia.
+- [ ] Guardar interpretacion bruta y normalizada.
+- [ ] Crear pedido pendiente de revision humana.
+- [ ] Crear tests de interpretacion.
+
+## Fase 8 - Panel Interno
+
+- [ ] Completar dashboard con metricas reales.
+- [ ] Completar listado de clientes con filtros.
+- [ ] Completar listado de pedidos con filtros.
+- [ ] Completar historial de mensajes.
+- [ ] Completar configuracion de recordatorios.
+- [ ] Completar configuracion basica de WhatsApp e IA.
+
+## Fase 9 - Seguridad, Logs Y QA
+
+- [ ] Revisar middleware `auth` en rutas privadas.
+- [ ] Anadir logs para WhatsApp, IA y scheduler.
+- [ ] Manejar errores externos sin romper el flujo.
+- [ ] Revisar que no haya secretos en codigo.
+- [ ] Ejecutar tests criticos.
+- [ ] Ejecutar build frontend.
+- [ ] Ejecutar Pint.
+
+## Fuera Del MVP
+
+- [ ] ERP.
+- [ ] Stock.
+- [ ] Facturacion.
+- [ ] Pagos.
+- [ ] Aplicacion movil.
+- [ ] Multiempresa.
+- [ ] Chatbot autonomo.
+- [ ] Confirmacion automatica de pedidos.
+- [ ] Catalogo estructurado de productos salvo decision explicita futura.

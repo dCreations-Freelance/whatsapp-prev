@@ -1,0 +1,34 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+class ReminderLog extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'client_id',
+        'reminder_type',
+        'status',
+        'whatsapp_message_id',
+        'scheduled_for',
+        'sent_at',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'scheduled_for' => 'datetime',
+            'sent_at' => 'datetime',
+        ];
+    }
+
+    public function client(): BelongsTo
+    {
+        return $this->belongsTo(Client::class);
+    }
+}
