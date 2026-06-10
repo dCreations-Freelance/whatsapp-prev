@@ -26,6 +26,15 @@ Regla central del MVP: la IA no confirma pedidos automaticamente; todo pedido ge
 - [x] Crear seed de usuario administrador inicial.
 - [x] Revisar bloqueo de usuarios inactivos.
 
+## Fase 1.1 - Gestion De Usuarios
+
+- [x] Crear comando Artisan `make:user` para CLI.
+- [x] Crear CRUD de usuarios en panel interno.
+- [x] Proteger rutas de usuarios solo para rol admin.
+- [x] Bloquear eliminacion/desactivacion del admin inicial (admin@preventa.test).
+- [x] Password opcional en edicion (mantiene la actual si se deja vacia).
+- [x] Enlace "Usuarios" en sidebar visible solo para admins.
+
 ## Fase 2 - Clientes
 
 - [x] Crear CRUD de clientes.
@@ -45,6 +54,18 @@ Regla central del MVP: la IA no confirma pedidos automaticamente; todo pedido ge
 - [x] Detectar telefonos duplicados.
 - [x] Confirmar importacion.
 - [x] Registrar errores de importacion.
+
+## Fase 3.1 - Observabilidad Y Logs
+
+- [x] Crear visor de logs interno protegido por login.
+- [x] Restringir visor de logs solo a usuarios admin.
+- [x] Mostrar ultimas lineas de `storage/logs/laravel.log`.
+- [x] Permitir filtrar por nivel: error, warning, info, debug.
+- [x] Permitir busqueda por texto.
+- [x] Mostrar fecha, nivel, mensaje y contexto cuando sea posible.
+- [x] Anadir enlace "Logs" al sidebar solo para admins.
+- [x] Evitar cargar archivos enormes completos en memoria.
+- [x] Crear tests de acceso admin/operator.
 
 ## Fase 4 - Pedidos
 

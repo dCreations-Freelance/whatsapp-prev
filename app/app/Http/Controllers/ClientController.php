@@ -13,19 +13,19 @@ class ClientController extends Controller
 {
     public function index(Request $request): View
     {
-        $search = $request->get('search');
-        $visitDay = $request->get('visit_day');
-        $consentStatus = $request->get('consent_status');
-        $activeFilter = $request->get('is_active');
+        $search = $request->input('search');
+        $visitDay = $request->input('visit_day');
+        $consentStatus = $request->input('consent_status');
+        $activeFilter = $request->input('is_active');
 
         $clients = Client::query()
-            ->when($search, fn ($q, $v) => $q->where(function ($q) use ($v) {
+            ->when($search, fn($q, $v) => $q->where(function ($q) use ($v) {
                 $q->where('name', 'like', "%{$v}%")
                     ->orWhere('phone', 'like', "%{$v}%");
             }))
-            ->when($visitDay, fn ($q, $v) => $q->where('visit_day', $v))
-            ->when($consentStatus, fn ($q, $v) => $q->where('consent_status', $v))
-            ->when($activeFilter !== null, fn ($q) => $q->where('is_active', $activeFilter === '1'))
+            ->when($visitDay, fn($q, $v) => $q->where('visit_day', $v))
+            ->when($consentStatus, fn($q, $v) => $q->where('consent_status', $v))
+            ->when($activeFilter !== null, fn($q) => $q->where('is_active', $activeFilter === '1'))
             ->orderBy('name')
             ->paginate(20)
             ->withQueryString();
@@ -68,7 +68,7 @@ class ClientController extends Controller
 
     public function show(Client $client): View
     {
-        $client->load(['orders' => fn ($q) => $q->latest()->limit(20), 'whatsappMessages' => fn ($q) => $q->latest()->limit(20)]);
+        $client->load(['orders' => fn($q) => $q->latest()->limit(20), 'whatsappMessages' => fn($q) => $q->latest()->limit(20)]);
 
         $days = [
             'monday' => 'Lunes',
@@ -129,7 +129,7 @@ class ClientController extends Controller
 
     public function toggleActive(Client $client): RedirectResponse
     {
-        $client->update(['is_active' => ! $client->is_active]);
+        $client->update(['is_active' => !$client->is_active]);
 
         return redirect()->back()
             ->with('status', $client->is_active ? 'Cliente activado.' : 'Cliente desactivado.');

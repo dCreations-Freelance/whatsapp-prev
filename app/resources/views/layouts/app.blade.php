@@ -33,6 +33,11 @@
                             ['route' => 'clients.import', 'label' => 'Importar'],
                             ['route' => 'settings.index', 'label' => 'Configuracion'],
                         ];
+
+                        if (auth()->user()->role === 'admin') {
+                            $items[] = ['route' => 'users.index', 'label' => 'Usuarios'];
+                            $items[] = ['route' => 'logs.index', 'label' => 'Logs'];
+                        }
                     @endphp
 
                     @foreach ($items as $item)
