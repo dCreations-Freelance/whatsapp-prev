@@ -12,9 +12,7 @@
     </x-slot>
 
     @if (session('status'))
-        <div class="mb-4 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
-            {{ session('status') }}
-        </div>
+        <x-flash-message type="success" :message="session('status')" />
     @endif
 
     <section class="rounded-xl border border-slate-200 bg-white shadow-sm">
@@ -64,23 +62,23 @@
                 <table class="w-full text-sm">
                     <thead>
                         <tr class="border-b border-slate-100 text-left text-xs font-medium text-slate-500">
-                            <th class="px-4 py-3">Nombre</th>
-                            <th class="px-4 py-3">Telefono</th>
-                            <th class="px-4 py-3">Dia visita</th>
-                            <th class="px-4 py-3">Consentimiento</th>
-                            <th class="px-4 py-3">Estado</th>
-                            <th class="px-4 py-3 text-right">Acciones</th>
+                            <th class="px-5 py-4">Nombre</th>
+                            <th class="px-5 py-4">Telefono</th>
+                            <th class="px-5 py-4">Dia visita</th>
+                            <th class="px-5 py-4">Consentimiento</th>
+                            <th class="px-5 py-4">Estado</th>
+                            <th class="px-5 py-4 text-right">Acciones</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @foreach ($clients as $client)
                             <tr class="hover:bg-slate-50">
-                                <td class="px-4 py-3 font-medium text-slate-900">
+                                <td class="px-5 py-4 font-medium text-slate-900">
                                     <a href="{{ route('clients.show', $client) }}" class="hover:underline">{{ $client->name }}</a>
                                 </td>
-                                <td class="px-4 py-3 text-slate-600">{{ $client->phone }}</td>
-                                <td class="px-4 py-3 text-slate-600">{{ $days[$client->visit_day] ?? $client->visit_day }}</td>
-                                <td class="px-4 py-3">
+                                <td class="px-5 py-4 text-slate-600">{{ $client->phone }}</td>
+                                <td class="px-5 py-4 text-slate-600">{{ $days[$client->visit_day] ?? $client->visit_day }}</td>
+                                <td class="px-5 py-4">
                                     @switch($client->consent_status)
                                         @case('approved')
                                             <span class="inline-flex rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700">Aprobado</span>
@@ -92,7 +90,7 @@
                                             <span class="inline-flex rounded-full bg-yellow-100 px-2 py-0.5 text-xs font-medium text-yellow-700">Pendiente</span>
                                     @endswitch
                                 </td>
-                                <td class="px-4 py-3">
+                                <td class="px-5 py-4">
                                     @if ($client->is_active)
                                         <span class="inline-flex items-center gap-1 text-xs font-medium text-green-600">
                                             <span class="h-1.5 w-1.5 rounded-full bg-green-500"></span> Activo
@@ -103,14 +101,14 @@
                                         </span>
                                     @endif
                                 </td>
-                                <td class="px-4 py-3 text-right">
-                                    <div class="flex items-center justify-end gap-2">
-                                        <a href="{{ route('clients.show', $client) }}" class="text-xs font-medium text-slate-500 hover:text-slate-900">Ver</a>
-                                        <a href="{{ route('clients.edit', $client) }}" class="text-xs font-medium text-slate-500 hover:text-slate-900">Editar</a>
+                                <td class="px-5 py-4 text-right">
+                                    <div class="flex items-center justify-end gap-3">
+                                        <a href="{{ route('clients.show', $client) }}" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">Ver</a>
+                                        <a href="{{ route('clients.edit', $client) }}" class="text-sm font-medium text-slate-500 hover:text-slate-900">Editar</a>
                                         <form method="POST" action="{{ route('clients.toggle-active', $client) }}" class="inline">
                                             @csrf
                                             @method('PATCH')
-                                            <button type="submit" class="text-xs font-medium {{ $client->is_active ? 'text-red-500 hover:text-red-700' : 'text-green-500 hover:text-green-700' }}">
+                                            <button type="submit" class="text-sm font-medium {{ $client->is_active ? 'text-red-500 hover:text-red-700' : 'text-green-500 hover:text-green-700' }}">
                                                 {{ $client->is_active ? 'Desactivar' : 'Activar' }}
                                             </button>
                                         </form>

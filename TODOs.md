@@ -12,8 +12,8 @@ Regla central del MVP: la IA no confirma pedidos automaticamente; todo pedido ge
 - [x] Configurar `.env.example` para entorno local Docker.
 - [x] Instalar Laravel Breeze con Blade.
 - [x] Crear layout inicial de panel interno.
-- [ ] Validar arranque completo con Docker.
-- [ ] Documentar comandos finales de uso local.
+- [x] Validar arranque completo con Docker.
+- [x] Documentar comandos finales de uso local.
 
 ## Fase 1 - Base Del Sistema
 
@@ -28,13 +28,13 @@ Regla central del MVP: la IA no confirma pedidos automaticamente; todo pedido ge
 
 ## Fase 2 - Clientes
 
-- [ ] Crear CRUD de clientes.
-- [ ] Validar nombre obligatorio.
-- [ ] Validar telefono obligatorio y formato.
-- [ ] Validar dia fijo de visita/pedido.
-- [ ] Gestionar consentimiento.
-- [ ] Activar/desactivar clientes.
-- [ ] Crear detalle de cliente con historial de mensajes y pedidos.
+- [x] Crear CRUD de clientes.
+- [x] Validar nombre obligatorio.
+- [x] Validar telefono obligatorio y formato.
+- [x] Validar dia fijo de visita/pedido.
+- [x] Gestionar consentimiento.
+- [x] Activar/desactivar clientes.
+- [x] Crear detalle de cliente con historial de mensajes y pedidos.
 
 ## Fase 3 - Importacion Desde Excel/CSV
 

@@ -28,7 +28,7 @@ class UpdateClientRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'phone.regex' => 'El telefono debe tener un formato valido internacional (ej. +521234567890).',
+            'phone.regex' => 'El telefono debe tener un formato valido internacional (ej. +34234567890).',
             'visit_day.in' => 'El dia de visita debe ser un dia valido de la semana.',
             'consent_status.in' => 'El estado de consentimiento debe ser pending, approved o denied.',
         ];

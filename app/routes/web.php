@@ -25,9 +25,11 @@ Route::middleware('auth')->group(function () {
     Route::delete('/clients/{client}', [ClientController::class, 'destroy'])->name('clients.destroy');
     Route::patch('/clients/{client}/toggle-active', [ClientController::class, 'toggleActive'])->name('clients.toggle-active');
 
-    Route::get('/clients/import', [ImportController::class, 'show'])->name('clients.import');
-    Route::post('/clients/import/preview', [ImportController::class, 'preview'])->name('clients.import.preview');
-    Route::post('/clients/import/confirm', [ImportController::class, 'confirm'])->name('clients.import.confirm');
+    Route::get('/import', [ImportController::class, 'show'])->name('clients.import');
+    Route::post('/import/preview', [ImportController::class, 'preview'])->name('clients.import.preview');
+    Route::post('/import/confirm', [ImportController::class, 'confirm'])->name('clients.import.confirm');
+    Route::get('/import/download/{type}', [ImportController::class, 'download'])->name('clients.import.download');
+    Route::post('/import/generate', [ImportController::class, 'generate'])->name('clients.import.generate');
     Route::view('/orders', 'admin.orders')->name('orders.index');
     Route::view('/messages', 'admin.messages')->name('messages.index');
     Route::view('/settings', 'admin.settings')->name('settings.index');

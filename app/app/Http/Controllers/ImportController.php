@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ImportClientsRequest;
+use App\Services\Import\AIClientGeneratorService;
 use App\Services\Import\ClientImportService;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
@@ -12,6 +13,7 @@ class ImportController extends Controller
 {
     public function __construct(
         private ClientImportService $importService,
+        private AIClientGeneratorService $aiGenerator,
     ) {}
 
     public function show()
@@ -88,5 +90,51 @@ class ImportController extends Controller
                 'errors' => $importLog->error_rows,
                 'log_id' => $importLog->id,
             ]);
+    }
+
+    public function download(string $type)
+    {
+        $files = [
+            'template' => [
+                'path' => base_path('plantilla_clientes.csv'),
+                'name' => 'plantilla_clientes.csv',
+            ],
+            'example' => [
+                'path' => base_path('ejemplo_clientes.csv'),
+                'name' => 'ejemplo_clientes.csv',
+            ],
+        ];
+
+        if (! isset($files[$type])) {
+            abort(404);
+        }
+
+        $file = $files[$type];
+
+        if (! file_exists($file['path'])) {
+            abort(404);
+        }
+
+        return response()->download($file['path'], $file['name']);
+    }
+
+    public function generate(Request $request)
+    {
+        $request->validate([
+            'prompt' => 'required|string|max:500',
+        ]);
+
+        $csvContent = $this->aiGenerator->generate($request->input('prompt'));
+
+        $filename = 'clientes_generados_'.time().'.csv';
+        $filepath = storage_path('app/temp/'.$filename);
+
+        if (! is_dir(storage_path('app/temp'))) {
+            mkdir(storage_path('app/temp'), 0755, true);
+        }
+
+        file_put_contents($filepath, $csvContent);
+
+        return response()->download($filepath, $filename)->deleteFileAfterSend(true);
     }
 }

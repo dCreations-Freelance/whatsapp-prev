@@ -5,81 +5,135 @@
     </x-slot>
 
     @if (session('import_result'))
-        <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-5 shadow-sm" x-data="{ show: true }" x-show="show" x-init="setTimeout(() => show = false, 5000)">
-            <div class="flex items-center gap-3">
-                <div class="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-100">
-                    <svg class="h-4 w-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                </div>
-                <div>
-                    <p class="text-sm font-medium text-emerald-800">Importacion completada</p>
-                    <p class="text-xs text-emerald-600">
-                        {{ session('import_result.imported') }} clientes importados.
-                        @if (session('import_result.errors') > 0)
-                            {{ session('import_result.errors') }} errores.
-                        @endif
-                    </p>
-                </div>
-            </div>
-        </div>
+        <x-flash-message type="success">
+            <span class="font-semibold">Importacion completada.</span>
+            {{ session('import_result.imported') }} clientes importados.
+            @if (session('import_result.errors') > 0)
+                {{ session('import_result.errors') }} errores.
+            @endif
+        </x-flash-message>
     @endif
 
     @if ($errors->any())
-        <div class="rounded-xl border border-red-200 bg-red-50 p-5 shadow-sm">
-            <div class="flex items-center gap-3">
-                <div class="flex h-8 w-8 items-center justify-center rounded-full bg-red-100">
-                    <svg class="h-4 w-4 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                </div>
-                <div>
-                    <p class="text-sm font-medium text-red-800">Error</p>
-                    @foreach ($errors->all() as $error)
-                        <p class="text-xs text-red-600">{{ $error }}</p>
-                    @endforeach
-                </div>
-            </div>
-        </div>
+        <x-flash-message type="error">
+            <span class="font-semibold">Error.</span>
+            @foreach ($errors->all() as $error)
+                {{ $error }}{{ $loop->last ? '' : ' ' }}
+            @endforeach
+        </x-flash-message>
     @endif
 
     @if (!isset($preview))
         {{-- Step 1: Upload --}}
-        <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <div class="mb-4">
-                <h2 class="text-lg font-semibold text-slate-900">Subir archivo</h2>
-                <p class="text-sm text-slate-500">Formatos aceptados: CSV, Excel (.xlsx, .xls). Maximo 10MB.</p>
-            </div>
-
-            <form action="{{ route('clients.import.preview') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
-                @csrf
-                <div>
-                    <label for="file" class="block text-sm font-medium text-slate-700 mb-1">Archivo</label>
-                    <input
-                        type="file"
-                        name="file"
-                        id="file"
-                        accept=".csv,.xlsx,.xls"
-                        class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
-                    >
+        <div class="grid gap-4 lg:grid-cols-[1fr_300px]">
+            <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                <div class="mb-4">
+                    <h2 class="text-lg font-semibold text-slate-900">Subir archivo</h2>
+                    <p class="text-sm text-slate-500">Formatos aceptados: CSV, Excel (.xlsx, .xls). Maximo 10MB.</p>
                 </div>
 
-                <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
-                    <h3 class="text-sm font-medium text-slate-700 mb-2">Columnas esperadas</h3>
-                    <div class="grid grid-cols-2 gap-2 text-xs text-slate-600">
-                        <div><span class="font-medium">nombre*</span> - Nombre del cliente</div>
-                        <div><span class="font-medium">telefono*</span> - Numero de WhatsApp</div>
-                        <div><span class="font-medium">dia</span> - Dia de visita (lunes-domingo)</div>
-                        <div><span class="font-medium">pedido</span> - Pedido habitual</div>
-                        <div><span class="font-medium">notas</span> - Observaciones</div>
+                <form action="{{ route('clients.import.preview') }}" method="POST" enctype="multipart/form-data" class="space-y-4">
+                    @csrf
+                    <div>
+                        <label for="file" class="block text-sm font-medium text-slate-700 mb-1">Archivo</label>
+                        <input
+                            type="file"
+                            name="file"
+                            id="file"
+                            accept=".csv,.xlsx,.xls"
+                            class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100"
+                        >
                     </div>
-                    <p class="mt-2 text-xs text-slate-400">* Campos obligatorios</p>
-                </div>
 
-                <div class="flex justify-end">
-                    <button type="submit" class="inline-flex items-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
-                        <svg class="-ml-0.5 mr-1.5 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
-                        Subir y previsualizar
-                    </button>
-                </div>
-            </form>
-        </section>
+                    <div class="rounded-lg border border-slate-200 bg-slate-50 p-4">
+                        <h3 class="text-sm font-medium text-slate-700 mb-2">Columnas esperadas</h3>
+                        <div class="grid grid-cols-2 gap-2 text-xs text-slate-600">
+                            <div><span class="font-medium">nombre*</span> - Nombre del cliente</div>
+                            <div><span class="font-medium">telefono*</span> - Numero de WhatsApp</div>
+                            <div><span class="font-medium">dia</span> - Dia de visita (lunes-domingo)</div>
+                            <div><span class="font-medium">pedido</span> - Pedido habitual</div>
+                            <div><span class="font-medium">notas</span> - Observaciones</div>
+                        </div>
+                        <p class="mt-2 text-xs text-slate-400">* Campos obligatorios</p>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button type="submit" class="inline-flex items-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
+                            <svg class="-ml-0.5 mr-1.5 h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                            Subir y previsualizar
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <div class="space-y-4">
+                <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+                    <h3 class="text-sm font-semibold text-slate-900 mb-3">Descargas</h3>
+                    <div class="space-y-2">
+                        <a href="{{ route('clients.import.download', 'template') }}" class="flex items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors">
+                            <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100">
+                                <svg class="h-4 w-4 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            </div>
+                            <div>
+                                <p class="font-medium">Plantilla vacia</p>
+                                <p class="text-xs text-slate-400">Solo encabezados</p>
+                            </div>
+                        </a>
+                        <a href="{{ route('clients.import.download', 'example') }}" class="flex items-center gap-3 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 transition-colors">
+                            <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-100">
+                                <svg class="h-4 w-4 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            </div>
+                            <div>
+                                <p class="font-medium">Ejemplo completo</p>
+                                <p class="text-xs text-slate-400">10 clientes de prueba</p>
+                            </div>
+                        </a>
+                    </div>
+                </section>
+
+                <section class="rounded-xl border border-indigo-200 bg-indigo-50 p-5 shadow-sm" x-data="{ generating: false }">
+                    <div class="flex items-center gap-2 mb-3">
+                        <div class="flex h-6 w-6 items-center justify-center rounded-full bg-indigo-100">
+                            <svg class="h-3.5 w-3.5 text-indigo-600" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                        </div>
+                        <h3 class="text-sm font-semibold text-indigo-900">Generar con IA</h3>
+                    </div>
+                    <p class="text-xs text-indigo-700 mb-3">Describe tu negocio y genera un CSV con clientes de ejemplo.</p>
+                    <form
+                        action="{{ route('clients.import.generate') }}"
+                        method="POST"
+                        @submit="generating = true"
+                    >
+                        @csrf
+                        <textarea
+                            name="prompt"
+                            rows="3"
+                            placeholder="Ej: Tengo una tienda de abarrotes, mis clientes compran leche, huevos, pan..."
+                            class="w-full rounded-lg border border-indigo-200 bg-white px-3 py-2 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500"
+                            required
+                        ></textarea>
+                        <button
+                            type="submit"
+                            :disabled="generating"
+                            class="mt-2 w-full inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                            <template x-if="!generating">
+                                <span class="flex items-center gap-1.5">
+                                    <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                                    Generar CSV
+                                </span>
+                            </template>
+                            <template x-if="generating">
+                                <span class="flex items-center gap-1.5">
+                                    <svg class="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"/></svg>
+                                    Generando...
+                                </span>
+                            </template>
+                        </button>
+                    </form>
+                </section>
+            </div>
+        </div>
     @else
         {{-- Step 2: Preview --}}
         <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm" x-data="{ confirming: false }">

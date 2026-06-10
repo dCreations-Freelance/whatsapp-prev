@@ -13,7 +13,7 @@ class ClientFactory extends Factory
     {
         return [
             'name' => fake()->name(),
-            'phone' => '+521'.fake()->numerify('##########'),
+            'phone' => '+34' . fake()->numerify('##########'),
             'visit_day' => fake()->randomElement(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']),
             'usual_order' => fake()->optional()->sentence(),
             'notes' => fake()->optional()->sentence(),
@@ -24,16 +24,16 @@ class ClientFactory extends Factory
 
     public function approved(): static
     {
-        return $this->state(fn () => ['consent_status' => 'approved']);
+        return $this->state(fn() => ['consent_status' => 'approved']);
     }
 
     public function active(): static
     {
-        return $this->state(fn () => ['is_active' => true]);
+        return $this->state(fn() => ['is_active' => true]);
     }
 
     public function withConsent(): static
     {
-        return $this->state(fn () => ['consent_status' => 'approved', 'is_active' => true]);
+        return $this->state(fn() => ['consent_status' => 'approved', 'is_active' => true]);
     }
 }
