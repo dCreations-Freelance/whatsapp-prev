@@ -12,7 +12,7 @@ class AuthenticationTest extends TestCase
 
     public function test_login_screen_can_be_rendered(): void
     {
-        $response = $this->get('/login');
+        $response = $this->get('/iniciar-sesion');
 
         $response->assertStatus(200);
     }
@@ -21,7 +21,7 @@ class AuthenticationTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $response = $this->post('/login', [
+        $response = $this->post('/iniciar-sesion', [
             'email' => $user->email,
             'password' => 'password',
         ]);
@@ -34,7 +34,7 @@ class AuthenticationTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->post('/login', [
+        $this->post('/iniciar-sesion', [
             'email' => $user->email,
             'password' => 'wrong-password',
         ]);
@@ -48,7 +48,7 @@ class AuthenticationTest extends TestCase
             'is_active' => false,
         ]);
 
-        $this->post('/login', [
+        $this->post('/iniciar-sesion', [
             'email' => $user->email,
             'password' => 'password',
         ])->assertSessionHasErrors('email');
@@ -62,7 +62,7 @@ class AuthenticationTest extends TestCase
             'is_active' => false,
         ]);
 
-        $response = $this->actingAs($user)->get('/dashboard');
+        $response = $this->actingAs($user)->get('/panel');
 
         $this->assertGuest();
         $response->assertRedirect(route('login', absolute: false));
@@ -72,7 +72,7 @@ class AuthenticationTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $response = $this->actingAs($user)->post('/logout');
+        $response = $this->actingAs($user)->post('/cerrar-sesion');
 
         $this->assertGuest();
         $response->assertRedirect('/');

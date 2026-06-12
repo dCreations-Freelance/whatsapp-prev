@@ -12,7 +12,7 @@ class CreateOrderFromAIInterpretationAction
     {
         $order = Order::create([
             'client_id' => $client->id,
-            'status' => $interpretation['intent'] === 'cancel_order' ? 'cancelled' : 'pending_review',
+            'status' => 'pending_review',
             'source' => 'whatsapp',
             'original_message' => $originalMessage,
             'ai_summary' => $interpretation['summary'] ?? null,

@@ -25,14 +25,14 @@ class ClientControllerTest extends TestCase
 
     public function test_index_requires_auth(): void
     {
-        $this->get('/clients')->assertRedirect('/login');
+        $this->get('/clientes')->assertRedirect('/iniciar-sesion');
     }
 
     public function test_index_displays_clients(): void
     {
         $clients = Client::factory(3)->create();
 
-        $response = $this->actingAs($this->admin)->get('/clients');
+        $response = $this->actingAs($this->admin)->get('/clientes');
 
         $response->assertOk();
         foreach ($clients as $client) {
@@ -45,7 +45,7 @@ class ClientControllerTest extends TestCase
         Client::factory()->create(['name' => 'Juan Perez']);
         Client::factory()->create(['name' => 'Maria Lopez']);
 
-        $response = $this->actingAs($this->admin)->get('/clients?search=Juan');
+        $response = $this->actingAs($this->admin)->get('/clientes?search=Juan');
 
         $response->assertOk();
         $response->assertSee('Juan Perez');
@@ -57,7 +57,7 @@ class ClientControllerTest extends TestCase
         Client::factory()->create(['name' => 'Lunes Client', 'visit_day' => 'monday']);
         Client::factory()->create(['name' => 'Martes Client', 'visit_day' => 'tuesday']);
 
-        $response = $this->actingAs($this->admin)->get('/clients?visit_day=monday');
+        $response = $this->actingAs($this->admin)->get('/clientes?visit_day=monday');
 
         $response->assertOk()->assertSee('Lunes Client')->assertDontSee('Martes Client');
     }
@@ -67,7 +67,7 @@ class ClientControllerTest extends TestCase
         Client::factory()->create(['name' => 'Approved', 'consent_status' => 'approved']);
         Client::factory()->create(['name' => 'Pending', 'consent_status' => 'pending']);
 
-        $response = $this->actingAs($this->admin)->get('/clients?consent_status=approved');
+        $response = $this->actingAs($this->admin)->get('/clientes?consent_status=approved');
 
         $response->assertOk()->assertSee('Approved')->assertDontSee('Pending');
     }
@@ -77,19 +77,19 @@ class ClientControllerTest extends TestCase
         Client::factory()->create(['name' => 'Active One', 'is_active' => true]);
         Client::factory()->create(['name' => 'Inactive One', 'is_active' => false]);
 
-        $response = $this->actingAs($this->admin)->get('/clients?is_active=1');
+        $response = $this->actingAs($this->admin)->get('/clientes?is_active=1');
 
         $response->assertOk()->assertSee('Active One')->assertDontSee('Inactive One');
     }
 
     public function test_create_requires_auth(): void
     {
-        $this->get('/clients/create')->assertRedirect('/login');
+        $this->get('/clientes/crear')->assertRedirect('/iniciar-sesion');
     }
 
     public function test_create_displays_form(): void
     {
-        $this->actingAs($this->admin)->get('/clients/create')->assertOk();
+        $this->actingAs($this->admin)->get('/clientes/crear')->assertOk();
     }
 
     public function test_store_creates_client(): void
@@ -103,7 +103,7 @@ class ClientControllerTest extends TestCase
             'consent_status' => 'approved',
         ];
 
-        $response = $this->actingAs($this->admin)->post('/clients', $data);
+        $response = $this->actingAs($this->admin)->post('/clientes', $data);
 
         $response->assertRedirect(route('clients.show', Client::first()));
         $this->assertDatabaseHas('clients', ['phone' => '+521234567890']);
@@ -111,14 +111,14 @@ class ClientControllerTest extends TestCase
 
     public function test_store_validates_required_fields(): void
     {
-        $response = $this->actingAs($this->admin)->post('/clients', []);
+        $response = $this->actingAs($this->admin)->post('/clientes', []);
 
         $response->assertSessionHasErrors(['name', 'phone', 'visit_day', 'consent_status']);
     }
 
     public function test_store_validates_phone_format(): void
     {
-        $response = $this->actingAs($this->admin)->post('/clients', [
+        $response = $this->actingAs($this->admin)->post('/clientes', [
             'name' => 'Test',
             'phone' => 'invalid',
             'visit_day' => 'monday',
@@ -132,7 +132,7 @@ class ClientControllerTest extends TestCase
     {
         Client::factory()->create(['phone' => '+521234567890']);
 
-        $response = $this->actingAs($this->admin)->post('/clients', [
+        $response = $this->actingAs($this->admin)->post('/clientes', [
             'name' => 'Test',
             'phone' => '+521234567890',
             'visit_day' => 'monday',
@@ -144,7 +144,7 @@ class ClientControllerTest extends TestCase
 
     public function test_store_validates_visit_day(): void
     {
-        $response = $this->actingAs($this->admin)->post('/clients', [
+        $response = $this->actingAs($this->admin)->post('/clientes', [
             'name' => 'Test',
             'phone' => '+521234567890',
             'visit_day' => 'invalid-day',
@@ -156,7 +156,7 @@ class ClientControllerTest extends TestCase
 
     public function test_store_validates_consent_status(): void
     {
-        $response = $this->actingAs($this->admin)->post('/clients', [
+        $response = $this->actingAs($this->admin)->post('/clientes', [
             'name' => 'Test',
             'phone' => '+521234567890',
             'visit_day' => 'monday',
@@ -168,7 +168,7 @@ class ClientControllerTest extends TestCase
 
     public function test_store_defaults_is_active_to_true(): void
     {
-        $this->actingAs($this->admin)->post('/clients', [
+        $this->actingAs($this->admin)->post('/clientes', [
             'name' => 'Test',
             'phone' => '+521234567890',
             'visit_day' => 'monday',
@@ -182,7 +182,7 @@ class ClientControllerTest extends TestCase
     {
         $client = Client::factory()->create();
 
-        $response = $this->actingAs($this->admin)->get("/clients/{$client->id}");
+        $response = $this->actingAs($this->admin)->get("/clientes/{$client->id}");
 
         $response->assertOk()->assertSee($client->name);
     }
@@ -191,14 +191,14 @@ class ClientControllerTest extends TestCase
     {
         $client = Client::factory()->create();
 
-        $this->actingAs($this->admin)->get("/clients/{$client->id}/edit")->assertOk();
+        $this->actingAs($this->admin)->get("/clientes/{$client->id}/editar")->assertOk();
     }
 
     public function test_update_modifies_client(): void
     {
         $client = Client::factory()->create(['name' => 'Original']);
 
-        $this->actingAs($this->admin)->patch("/clients/{$client->id}", [
+        $this->actingAs($this->admin)->patch("/clientes/{$client->id}", [
             'name' => 'Updated',
             'phone' => $client->phone,
             'visit_day' => $client->visit_day,
@@ -212,7 +212,7 @@ class ClientControllerTest extends TestCase
     {
         $client = Client::factory()->create(['phone' => '+521111111111']);
 
-        $response = $this->actingAs($this->admin)->patch("/clients/{$client->id}", [
+        $response = $this->actingAs($this->admin)->patch("/clientes/{$client->id}", [
             'name' => $client->name,
             'phone' => $client->phone,
             'visit_day' => $client->visit_day,
@@ -226,7 +226,7 @@ class ClientControllerTest extends TestCase
     {
         $client = Client::factory()->create();
 
-        $this->actingAs($this->admin)->delete("/clients/{$client->id}");
+        $this->actingAs($this->admin)->delete("/clientes/{$client->id}");
 
         $this->assertModelMissing($client);
     }
@@ -235,7 +235,7 @@ class ClientControllerTest extends TestCase
     {
         $client = Client::factory()->create(['is_active' => true]);
 
-        $this->actingAs($this->admin)->patch("/clients/{$client->id}/toggle-active");
+        $this->actingAs($this->admin)->patch("/clientes/{$client->id}/alternar-activo");
 
         $this->assertDatabaseHas('clients', ['id' => $client->id, 'is_active' => false]);
     }
@@ -244,7 +244,7 @@ class ClientControllerTest extends TestCase
     {
         $client = Client::factory()->create(['is_active' => false]);
 
-        $this->actingAs($this->admin)->patch("/clients/{$client->id}/toggle-active");
+        $this->actingAs($this->admin)->patch("/clientes/{$client->id}/alternar-activo");
 
         $this->assertDatabaseHas('clients', ['id' => $client->id, 'is_active' => true]);
     }

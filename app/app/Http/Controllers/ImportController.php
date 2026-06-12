@@ -14,7 +14,8 @@ class ImportController extends Controller
     public function __construct(
         private ClientImportService $importService,
         private AIClientGeneratorService $aiGenerator,
-    ) {}
+    ) {
+    }
 
     public function show()
     {
@@ -28,7 +29,7 @@ class ImportController extends Controller
         try {
             $rows = $this->importService->parseFile($file);
         } catch (\Exception $e) {
-            return back()->withErrors(['file' => 'Error al leer el archivo: '.$e->getMessage()]);
+            return back()->withErrors(['file' => 'Error al leer el archivo: ' . $e->getMessage()]);
         }
 
         $validation = $this->importService->validateRows($rows);
@@ -45,7 +46,7 @@ class ImportController extends Controller
         ];
 
         Session::put('import_preview', $previewData);
-        Session::put('import_file', $file->storeAs('temp', 'import_'.time().'.'.$file->getClientOriginalExtension()));
+        Session::put('import_file', $file->storeAs('temp', 'import_' . time() . '.' . $file->getClientOriginalExtension()));
 
         return view('admin.import', ['preview' => $previewData]);
     }
@@ -55,14 +56,14 @@ class ImportController extends Controller
         $preview = Session::get('import_preview');
         $filePath = Session::get('import_file');
 
-        if (! $preview || ! $filePath) {
-            return redirect()->route('clients.import')
+        if (!$preview || !$filePath) {
+            return redirect()->route('import.index')
                 ->withErrors(['session' => 'Sesion de importacion expirada. Suba el archivo de nuevo.']);
         }
 
-        $file = storage_path('app/'.$filePath);
-        if (! file_exists($file)) {
-            return redirect()->route('clients.import')
+        $file = storage_path('app/' . $filePath);
+        if (!file_exists($file)) {
+            return redirect()->route('import.index')
                 ->withErrors(['file' => 'Archivo no encontrado. Suba el archivo de nuevo.']);
         }
 
@@ -70,8 +71,8 @@ class ImportController extends Controller
             $uploadedFile = new UploadedFile($file, basename($file));
             $rows = $this->importService->parseFile($uploadedFile);
         } catch (\Exception $e) {
-            return redirect()->route('clients.import')
-                ->withErrors(['file' => 'Error al re-leer el archivo: '.$e->getMessage()]);
+            return redirect()->route('import.index')
+                ->withErrors(['file' => 'Error al re-leer el archivo: ' . $e->getMessage()]);
         }
 
         $validation = $this->importService->validateRows($rows);
@@ -84,7 +85,7 @@ class ImportController extends Controller
         Session::forget('import_preview');
         Session::forget('import_file');
 
-        return redirect()->route('clients.import')
+        return redirect()->route('import.index')
             ->with('import_result', [
                 'imported' => $importLog->imported_rows,
                 'errors' => $importLog->error_rows,
@@ -105,13 +106,13 @@ class ImportController extends Controller
             ],
         ];
 
-        if (! isset($files[$type])) {
+        if (!isset($files[$type])) {
             abort(404);
         }
 
         $file = $files[$type];
 
-        if (! file_exists($file['path'])) {
+        if (!file_exists($file['path'])) {
             abort(404);
         }
 
@@ -126,10 +127,10 @@ class ImportController extends Controller
 
         $csvContent = $this->aiGenerator->generate($request->input('prompt'));
 
-        $filename = 'clientes_generados_'.time().'.csv';
-        $filepath = storage_path('app/temp/'.$filename);
+        $filename = 'clientes_generados_' . time() . '.csv';
+        $filepath = storage_path('app/temp/' . $filename);
 
-        if (! is_dir(storage_path('app/temp'))) {
+        if (!is_dir(storage_path('app/temp'))) {
             mkdir(storage_path('app/temp'), 0755, true);
         }
 

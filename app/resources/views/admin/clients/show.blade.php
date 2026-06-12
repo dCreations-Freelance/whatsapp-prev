@@ -118,13 +118,14 @@
                                                     @case('approved') bg-green-100 text-green-700 @break
                                                     @case('doubtful') bg-yellow-100 text-yellow-700 @break
                                                     @case('discarded') bg-red-100 text-red-700 @break
+                                                    @case('cancelled') bg-slate-100 text-slate-700 @break
                                                     @default bg-blue-100 text-blue-700
                                                 @endswitch
                                             ">{{ $statusLabels[$order->status] ?? $order->status }}</span>
                                         </td>
                                         <td class="px-4 py-3 text-slate-600">{{ $order->source }}</td>
                                         <td class="px-4 py-3">
-                                            <span class="text-xs text-slate-400">--</span>
+                                            <a href="{{ route('orders.show', $order) }}" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">Ver</a>
                                         </td>
                                     </tr>
                                 @endforeach

@@ -69,14 +69,14 @@ Regla central del MVP: la IA no confirma pedidos automaticamente; todo pedido ge
 
 ## Fase 4 - Pedidos
 
-- [ ] Crear bandeja de pedidos pendientes.
-- [ ] Crear vista de revision de pedido.
-- [ ] Mostrar pedido habitual, mensaje original e interpretacion IA.
-- [ ] Permitir editar pedido final.
-- [ ] Aprobar pedido.
-- [ ] Marcar pedido como dudoso.
-- [ ] Descartar pedido.
-- [ ] Registrar usuario y fecha de revision.
+- [x] Crear bandeja de pedidos pendientes.
+- [x] Crear vista de revision de pedido.
+- [x] Mostrar pedido habitual, mensaje original e interpretacion IA.
+- [x] Permitir editar pedido final.
+- [x] Aprobar pedido.
+- [x] Marcar pedido como dudoso.
+- [x] Descartar pedido.
+- [x] Registrar usuario y fecha de revision.
 
 ## Fase 5 - WhatsApp
 

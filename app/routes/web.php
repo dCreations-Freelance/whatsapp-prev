@@ -3,6 +3,7 @@
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\ImportController;
 use App\Http\Controllers\LogViewerController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
@@ -13,42 +14,47 @@ Route::get('/', function () {
         : redirect()->route('login');
 });
 
-Route::get('/dashboard', function () {
+Route::get('/panel', function () {
     return view('dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
-    Route::get('/clients', [ClientController::class, 'index'])->name('clients.index');
-    Route::get('/clients/create', [ClientController::class, 'create'])->name('clients.create');
-    Route::post('/clients', [ClientController::class, 'store'])->name('clients.store');
-    Route::get('/clients/{client}', [ClientController::class, 'show'])->name('clients.show');
-    Route::get('/clients/{client}/edit', [ClientController::class, 'edit'])->name('clients.edit');
-    Route::patch('/clients/{client}', [ClientController::class, 'update'])->name('clients.update');
-    Route::delete('/clients/{client}', [ClientController::class, 'destroy'])->name('clients.destroy');
-    Route::patch('/clients/{client}/toggle-active', [ClientController::class, 'toggleActive'])->name('clients.toggle-active');
+    Route::get('/clientes', [ClientController::class, 'index'])->name('clients.index');
+    Route::get('/clientes/crear', [ClientController::class, 'create'])->name('clients.create');
+    Route::post('/clientes', [ClientController::class, 'store'])->name('clients.store');
+    Route::get('/clientes/{client}', [ClientController::class, 'show'])->name('clients.show');
+    Route::get('/clientes/{client}/editar', [ClientController::class, 'edit'])->name('clients.edit');
+    Route::patch('/clientes/{client}', [ClientController::class, 'update'])->name('clients.update');
+    Route::delete('/clientes/{client}', [ClientController::class, 'destroy'])->name('clients.destroy');
+    Route::patch('/clientes/{client}/alternar-activo', [ClientController::class, 'toggleActive'])->name('clients.toggle-active');
 
-    Route::get('/import', [ImportController::class, 'show'])->name('clients.import');
-    Route::post('/import/preview', [ImportController::class, 'preview'])->name('clients.import.preview');
-    Route::post('/import/confirm', [ImportController::class, 'confirm'])->name('clients.import.confirm');
-    Route::get('/import/download/{type}', [ImportController::class, 'download'])->name('clients.import.download');
-    Route::post('/import/generate', [ImportController::class, 'generate'])->name('clients.import.generate');
-    Route::view('/orders', 'admin.orders')->name('orders.index');
-    Route::view('/messages', 'admin.messages')->name('messages.index');
-    Route::view('/settings', 'admin.settings')->name('settings.index');
+    Route::get('/importar', [ImportController::class, 'show'])->name('import.index');
+    Route::post('/importar/vista-previa', [ImportController::class, 'preview'])->name('import.preview');
+    Route::post('/importar/confirmar', [ImportController::class, 'confirm'])->name('import.confirm');
+    Route::get('/importar/descargar/{type}', [ImportController::class, 'download'])->name('import.download');
+    Route::post('/importar/generar', [ImportController::class, 'generate'])->name('import.generate');
+    Route::get('/pedidos', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('/pedidos/{order}', [OrderController::class, 'show'])->name('orders.show');
+    Route::patch('/pedidos/{order}', [OrderController::class, 'update'])->name('orders.update');
+    Route::patch('/pedidos/{order}/aprobar', [OrderController::class, 'approve'])->name('orders.approve');
+    Route::patch('/pedidos/{order}/marcar-dudoso', [OrderController::class, 'markDoubtful'])->name('orders.mark-doubtful');
+    Route::patch('/pedidos/{order}/descartar', [OrderController::class, 'discard'])->name('orders.discard');
+    Route::view('/mensajes', 'admin.messages')->name('messages.index');
+    Route::view('/configuracion', 'admin.settings')->name('settings.index');
 
-    Route::get('/logs', [LogViewerController::class, 'index'])->name('logs.index');
+    Route::get('/registros', [LogViewerController::class, 'index'])->name('logs.index');
 
-    Route::get('/users', [UserController::class, 'index'])->name('users.index');
-    Route::get('/users/create', [UserController::class, 'create'])->name('users.create');
-    Route::post('/users', [UserController::class, 'store'])->name('users.store');
-    Route::get('/users/{user}/edit', [UserController::class, 'edit'])->name('users.edit');
-    Route::patch('/users/{user}', [UserController::class, 'update'])->name('users.update');
-    Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
-    Route::patch('/users/{user}/toggle-active', [UserController::class, 'toggleActive'])->name('users.toggle-active');
+    Route::get('/usuarios', [UserController::class, 'index'])->name('users.index');
+    Route::get('/usuarios/crear', [UserController::class, 'create'])->name('users.create');
+    Route::post('/usuarios', [UserController::class, 'store'])->name('users.store');
+    Route::get('/usuarios/{user}/editar', [UserController::class, 'edit'])->name('users.edit');
+    Route::patch('/usuarios/{user}', [UserController::class, 'update'])->name('users.update');
+    Route::delete('/usuarios/{user}', [UserController::class, 'destroy'])->name('users.destroy');
+    Route::patch('/usuarios/{user}/alternar-activo', [UserController::class, 'toggleActive'])->name('users.toggle-active');
 
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::get('/perfil', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/perfil', [ProfileController::class, 'update'])->name('profile.update');
+    Route::delete('/perfil', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';

@@ -29,7 +29,7 @@ class LogViewerTest extends TestCase
 
     public function test_guests_are_redirected_to_login(): void
     {
-        $this->get('/logs')
+        $this->get('/registros')
             ->assertRedirect(route('login', absolute: false));
     }
 
@@ -39,7 +39,7 @@ class LogViewerTest extends TestCase
             'role' => 'operator',
         ]);
 
-        $this->actingAs($operator)->get('/logs')
+        $this->actingAs($operator)->get('/registros')
             ->assertForbidden();
     }
 
@@ -49,7 +49,7 @@ class LogViewerTest extends TestCase
             'role' => 'admin',
         ]);
 
-        $this->actingAs($admin)->get('/logs')
+        $this->actingAs($admin)->get('/registros')
             ->assertOk()
             ->assertSee('Logs')
             ->assertSee('WhatsApp fallo al enviar plantilla')
@@ -62,7 +62,7 @@ class LogViewerTest extends TestCase
             'role' => 'admin',
         ]);
 
-        $this->actingAs($admin)->get('/logs?level=error&search=WhatsApp')
+        $this->actingAs($admin)->get('/registros?level=error&search=WhatsApp')
             ->assertOk()
             ->assertSee('WhatsApp fallo al enviar plantilla')
             ->assertDontSee('Importacion completada')

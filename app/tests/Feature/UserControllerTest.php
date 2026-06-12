@@ -30,19 +30,19 @@ class UserControllerTest extends TestCase
 
     public function test_index_requires_auth(): void
     {
-        $this->get('/users')->assertRedirect('/login');
+        $this->get('/usuarios')->assertRedirect('/iniciar-sesion');
     }
 
     public function test_index_requires_admin_role(): void
     {
-        $this->actingAs($this->operator)->get('/users')->assertForbidden();
+        $this->actingAs($this->operator)->get('/usuarios')->assertForbidden();
     }
 
     public function test_index_displays_users(): void
     {
         User::factory(3)->create();
 
-        $response = $this->actingAs($this->admin)->get('/users');
+        $response = $this->actingAs($this->admin)->get('/usuarios');
 
         $response->assertOk();
         $response->assertSee($this->admin->name);
@@ -50,17 +50,17 @@ class UserControllerTest extends TestCase
 
     public function test_create_requires_admin_role(): void
     {
-        $this->actingAs($this->operator)->get('/users/create')->assertForbidden();
+        $this->actingAs($this->operator)->get('/usuarios/crear')->assertForbidden();
     }
 
     public function test_create_displays_form(): void
     {
-        $this->actingAs($this->admin)->get('/users/create')->assertOk();
+        $this->actingAs($this->admin)->get('/usuarios/crear')->assertOk();
     }
 
     public function test_store_creates_user(): void
     {
-        $response = $this->actingAs($this->admin)->post('/users', [
+        $response = $this->actingAs($this->admin)->post('/usuarios', [
             'name' => 'New User',
             'email' => 'new@test.com',
             'password' => '12345678',
@@ -74,13 +74,13 @@ class UserControllerTest extends TestCase
     public function test_store_requires_admin_role(): void
     {
         $this->actingAs($this->operator)
-            ->post('/users', ['name' => 'Test', 'email' => 'test@test.com', 'password' => '12345678', 'role' => 'operator'])
+            ->post('/usuarios', ['name' => 'Test', 'email' => 'test@test.com', 'password' => '12345678', 'role' => 'operator'])
             ->assertForbidden();
     }
 
     public function test_store_validates_required_fields(): void
     {
-        $response = $this->actingAs($this->admin)->post('/users', []);
+        $response = $this->actingAs($this->admin)->post('/usuarios', []);
 
         $response->assertSessionHasErrors(['name', 'email', 'password', 'role']);
     }
@@ -89,7 +89,7 @@ class UserControllerTest extends TestCase
     {
         User::factory()->create(['email' => 'existing@test.com']);
 
-        $response = $this->actingAs($this->admin)->post('/users', [
+        $response = $this->actingAs($this->admin)->post('/usuarios', [
             'name' => 'Test',
             'email' => 'existing@test.com',
             'password' => '12345678',
@@ -101,7 +101,7 @@ class UserControllerTest extends TestCase
 
     public function test_store_validates_password_min_length(): void
     {
-        $response = $this->actingAs($this->admin)->post('/users', [
+        $response = $this->actingAs($this->admin)->post('/usuarios', [
             'name' => 'Test',
             'email' => 'test@test.com',
             'password' => '123',
@@ -113,7 +113,7 @@ class UserControllerTest extends TestCase
 
     public function test_store_validates_role(): void
     {
-        $response = $this->actingAs($this->admin)->post('/users', [
+        $response = $this->actingAs($this->admin)->post('/usuarios', [
             'name' => 'Test',
             'email' => 'test@test.com',
             'password' => '12345678',
@@ -126,14 +126,14 @@ class UserControllerTest extends TestCase
     public function test_edit_requires_admin_role(): void
     {
         $this->actingAs($this->operator)
-            ->get("/users/{$this->admin->id}/edit")
+            ->get("/usuarios/{$this->admin->id}/editar")
             ->assertForbidden();
     }
 
     public function test_edit_displays_form(): void
     {
         $this->actingAs($this->admin)
-            ->get("/users/{$this->operator->id}/edit")
+            ->get("/usuarios/{$this->operator->id}/editar")
             ->assertOk();
     }
 
@@ -141,7 +141,7 @@ class UserControllerTest extends TestCase
     {
         $user = User::factory()->create(['name' => 'Original']);
 
-        $this->actingAs($this->admin)->patch("/users/{$user->id}", [
+        $this->actingAs($this->admin)->patch("/usuarios/{$user->id}", [
             'name' => 'Updated',
             'email' => $user->email,
             'role' => 'operator',
@@ -154,7 +154,7 @@ class UserControllerTest extends TestCase
     {
         $user = User::factory()->create(['name' => 'Test']);
 
-        $this->actingAs($this->admin)->patch("/users/{$user->id}", [
+        $this->actingAs($this->admin)->patch("/usuarios/{$user->id}", [
             'name' => 'Test',
             'email' => $user->email,
             'role' => 'operator',
@@ -167,7 +167,7 @@ class UserControllerTest extends TestCase
     public function test_update_requires_admin_role(): void
     {
         $this->actingAs($this->operator)
-            ->patch("/users/{$this->admin->id}", ['name' => 'Test', 'email' => $this->admin->email, 'role' => 'operator'])
+            ->patch("/usuarios/{$this->admin->id}", ['name' => 'Test', 'email' => $this->admin->email, 'role' => 'operator'])
             ->assertForbidden();
     }
 
@@ -175,7 +175,7 @@ class UserControllerTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->actingAs($this->admin)->delete("/users/{$user->id}");
+        $this->actingAs($this->admin)->delete("/usuarios/{$user->id}");
 
         $this->assertModelMissing($user);
     }
@@ -185,7 +185,7 @@ class UserControllerTest extends TestCase
         $user = User::factory()->create();
 
         $this->actingAs($this->operator)
-            ->delete("/users/{$user->id}")
+            ->delete("/usuarios/{$user->id}")
             ->assertForbidden();
     }
 
@@ -196,7 +196,7 @@ class UserControllerTest extends TestCase
             'role' => 'admin',
         ]);
 
-        $this->actingAs($this->admin)->delete("/users/{$admin->id}");
+        $this->actingAs($this->admin)->delete("/usuarios/{$admin->id}");
 
         $this->assertModelExists($admin);
     }
@@ -205,7 +205,7 @@ class UserControllerTest extends TestCase
     {
         $user = User::factory()->create(['is_active' => true]);
 
-        $this->actingAs($this->admin)->patch("/users/{$user->id}/toggle-active");
+        $this->actingAs($this->admin)->patch("/usuarios/{$user->id}/alternar-activo");
 
         $this->assertDatabaseHas('users', ['id' => $user->id, 'is_active' => false]);
     }
@@ -217,7 +217,7 @@ class UserControllerTest extends TestCase
             'is_active' => true,
         ]);
 
-        $this->actingAs($this->admin)->patch("/users/{$admin->id}/toggle-active");
+        $this->actingAs($this->admin)->patch("/usuarios/{$admin->id}/alternar-activo");
 
         $this->assertDatabaseHas('users', ['id' => $admin->id, 'is_active' => true]);
     }
@@ -227,7 +227,7 @@ class UserControllerTest extends TestCase
         $user = User::factory()->create();
 
         $this->actingAs($this->operator)
-            ->patch("/users/{$user->id}/toggle-active")
+            ->patch("/usuarios/{$user->id}/alternar-activo")
             ->assertForbidden();
     }
 }
