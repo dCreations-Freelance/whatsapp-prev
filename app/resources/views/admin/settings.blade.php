@@ -5,7 +5,7 @@
     </x-slot>
 
     <section class="grid gap-4 md:grid-cols-2">
-        @foreach (['Recordatorios', 'WhatsApp', 'IA', 'Plantillas'] as $section)
+        @foreach (['Recordatorios', 'Mensajeria', 'IA', 'Plantillas'] as $section)
             <div class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
                 <h2 class="font-semibold text-slate-950">{{ $section }}</h2>
                 <p class="mt-2 text-sm text-slate-500">Pendiente de configuracion.</p>

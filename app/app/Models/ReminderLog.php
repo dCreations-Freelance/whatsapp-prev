@@ -14,7 +14,7 @@ class ReminderLog extends Model
         'client_id',
         'reminder_type',
         'status',
-        'whatsapp_message_id',
+        'provider_message_id',
         'scheduled_for',
         'sent_at',
     ];

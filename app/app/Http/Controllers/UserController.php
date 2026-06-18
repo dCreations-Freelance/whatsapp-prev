@@ -21,6 +21,7 @@ class UserController extends Controller implements HasMiddleware
                 if ($request->user()->role !== 'admin') {
                     abort(403, 'Solo los administradores pueden gestionar usuarios.');
                 }
+
                 return $next($request);
             }),
         ];

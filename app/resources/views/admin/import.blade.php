@@ -44,7 +44,7 @@
                         <h3 class="text-sm font-medium text-slate-700 mb-2">Columnas esperadas</h3>
                         <div class="grid grid-cols-2 gap-2 text-xs text-slate-600">
                             <div><span class="font-medium">nombre*</span> - Nombre del cliente</div>
-                            <div><span class="font-medium">telefono*</span> - Numero de WhatsApp</div>
+                            <div><span class="font-medium">telefono*</span> - Numero de telefono / chat id</div>
                             <div><span class="font-medium">dia</span> - Dia de visita (lunes-domingo)</div>
                             <div><span class="font-medium">pedido</span> - Pedido habitual</div>
                             <div><span class="font-medium">notas</span> - Observaciones</div>

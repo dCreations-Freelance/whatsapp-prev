@@ -2,14 +2,18 @@
 
 namespace App\Actions;
 
+use App\Contracts\MessagingService;
 use App\Models\Client;
-use App\Services\WhatsApp\WhatsAppService;
+use App\Models\Message;
 use Illuminate\Support\Collection;
 
 class SendDailyRemindersAction
 {
-    public function __construct(private readonly WhatsAppService $whatsAppService) {}
+    public function __construct(private readonly MessagingService $messagingService) {}
 
+    /**
+     * @return Collection<int, Message>
+     */
     public function execute(string $visitDay): Collection
     {
         return Client::query()
@@ -17,6 +21,6 @@ class SendDailyRemindersAction
             ->where('is_active', true)
             ->where('consent_status', 'approved')
             ->get()
-            ->map(fn (Client $client) => $this->whatsAppService->sendFirstReminder($client));
+            ->map(fn (Client $client) => $this->messagingService->sendFirstReminder($client));
     }
 }

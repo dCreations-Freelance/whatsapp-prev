@@ -66,7 +66,7 @@ class WhatsAppWebhookController extends Controller
             } catch (\Throwable $exception) {
                 Log::error('WhatsApp: error al procesar mensaje entrante.', [
                     'message' => $exception->getMessage(),
-                    'whatsapp_message_id' => $message['id'] ?? null,
+                    'provider_message_id' => $message['id'] ?? null,
                 ]);
             }
         }
@@ -77,7 +77,7 @@ class WhatsAppWebhookController extends Controller
             } catch (\Throwable $exception) {
                 Log::error('WhatsApp: error al procesar status update.', [
                     'message' => $exception->getMessage(),
-                    'whatsapp_message_id' => $update['message_id'] ?? null,
+                    'provider_message_id' => $update['message_id'] ?? null,
                 ]);
             }
         }

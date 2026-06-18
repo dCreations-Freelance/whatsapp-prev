@@ -17,13 +17,14 @@ Campos:
 
 ## clients
 
-Clientes recurrentes que reciben mensajes por WhatsApp.
+Clientes recurrentes que reciben mensajes por WhatsApp o Telegram.
 
 Campos:
 
 - id
 - name
 - phone
+- provider_chat_id (ID de chat del proveedor, ej. Telegram chat_id; nullable)
 - visit_day
 - usual_order
 - notes
@@ -33,18 +34,19 @@ Campos:
 - created_at
 - updated_at
 
-## whatsapp_messages
+## messages
 
-Mensajes enviados y recibidos por WhatsApp.
+Mensajes enviados y recibidos por cualquier proveedor de mensajeria (WhatsApp, Telegram, etc.).
 
 Campos:
 
 - id
 - client_id
-- direction
-- whatsapp_message_id
-- message_type
-- template_name
+- provider (`whatsapp`, `telegram`, ...)
+- direction (`incoming` / `outgoing`)
+- provider_message_id
+- message_type (`template`, `text`, ...)
+- template_name (solo cuando aplica, ej. WhatsApp)
 - body
 - status
 - error_code
@@ -55,6 +57,8 @@ Campos:
 - received_at
 - created_at
 - updated_at
+
+La columna `provider` se indexa para acelerar filtros por proveedor. `provider_message_id` es un identificador unico del mensaje en el proveedor.
 
 ## orders
 
@@ -122,7 +126,7 @@ Campos:
 - client_id
 - reminder_type
 - status
-- whatsapp_message_id
+- provider_message_id
 - scheduled_for
 - sent_at
 - created_at

@@ -3,7 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Client;
-use App\Models\WhatsAppMessage;
+use App\Models\Message;
 use App\Services\WhatsApp\WhatsAppStatusNormalizer;
 use App\Services\WhatsApp\WhatsAppWebhookParser;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -106,10 +106,11 @@ class WhatsAppWebhookTest extends TestCase
         $payload = $this->buildIncomingPayload('34600000000', 'wamid.IN1', 'Quiero 12 cajas', 1700000000);
         $this->postWebhook($payload);
 
-        $this->assertDatabaseHas('whatsapp_messages', [
+        $this->assertDatabaseHas('messages', [
             'client_id' => $client->id,
+            'provider' => 'whatsapp',
             'direction' => 'incoming',
-            'whatsapp_message_id' => 'wamid.IN1',
+            'provider_message_id' => 'wamid.IN1',
             'body' => 'Quiero 12 cajas',
             'status' => 'received',
         ]);
@@ -125,18 +126,19 @@ class WhatsAppWebhookTest extends TestCase
 
         $response->assertOk()->assertJson(['status' => 'ok']);
 
-        $this->assertDatabaseHas('whatsapp_messages', [
+        $this->assertDatabaseHas('messages', [
             'client_id' => null,
+            'provider' => 'whatsapp',
             'direction' => 'incoming',
-            'whatsapp_message_id' => 'wamid.UNK',
+            'provider_message_id' => 'wamid.UNK',
             'status' => 'received',
         ]);
     }
 
     public function test_handle_processes_status_update_to_delivered(): void
     {
-        $message = WhatsAppMessage::factory()->outgoing()->create([
-            'whatsapp_message_id' => 'wamid.S1',
+        $message = Message::factory()->outgoing()->create([
+            'provider_message_id' => 'wamid.S1',
         ]);
 
         $payload = $this->buildStatusPayload('wamid.S1', 'delivered', 1700000200);
@@ -148,8 +150,8 @@ class WhatsAppWebhookTest extends TestCase
 
     public function test_handle_processes_status_update_to_read(): void
     {
-        $message = WhatsAppMessage::factory()->outgoing()->create([
-            'whatsapp_message_id' => 'wamid.S2',
+        $message = Message::factory()->outgoing()->create([
+            'provider_message_id' => 'wamid.S2',
         ]);
 
         $payload = $this->buildStatusPayload('wamid.S2', 'read', 1700000300);
@@ -162,8 +164,8 @@ class WhatsAppWebhookTest extends TestCase
 
     public function test_handle_processes_status_update_to_failed_with_error(): void
     {
-        $message = WhatsAppMessage::factory()->outgoing()->create([
-            'whatsapp_message_id' => 'wamid.S3',
+        $message = Message::factory()->outgoing()->create([
+            'provider_message_id' => 'wamid.S3',
         ]);
 
         $payload = $this->buildStatusPayload('wamid.S3', 'failed', 1700000400, [

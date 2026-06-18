@@ -29,6 +29,14 @@
                 </div>
 
                 <div>
+                    <x-input-label for="provider_chat_id" value="Chat ID (Telegram u otro)" />
+                    <x-text-input id="provider_chat_id" name="provider_chat_id" type="text" class="mt-1 block w-full"
+                        :value="old('provider_chat_id', $client->provider_chat_id)" placeholder="Ej. 555111222" />
+                    <p class="mt-1 text-xs text-slate-500">Opcional. ID numerico del chat de Telegram del cliente.</p>
+                    <x-input-error :messages="$errors->get('provider_chat_id')" class="mt-1" />
+                </div>
+
+                <div>
                     <x-input-label for="visit_day" value="Dia fijo de visita/pedido" />
                     <select id="visit_day" name="visit_day"
                         class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500"

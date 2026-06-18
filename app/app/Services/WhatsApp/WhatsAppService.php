@@ -2,38 +2,26 @@
 
 namespace App\Services\WhatsApp;
 
+use App\Contracts\MessagingService;
 use App\Models\Client;
-use App\Models\WhatsAppMessage;
+use App\Models\Message;
+use App\Services\Messaging\MessageStatus;
+use App\Support\PhoneNumber;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\Log;
 use RuntimeException;
 
-class WhatsAppService
+class WhatsAppService implements MessagingService
 {
     public function __construct(
         private readonly HttpFactory $http,
         private readonly WhatsAppStatusNormalizer $normalizer,
     ) {}
 
-    /**
-     * @return array{client_id: int|null, template_name: string, status: string, whatsapp_message_id: string|null}
-     */
-    public function sendFirstReminder(Client $client): array
+    public function name(): string
     {
-        $template = (string) config('services.whatsapp.templates.first_reminder');
-
-        return $this->sendTemplate($client, $template);
-    }
-
-    /**
-     * @return array{client_id: int|null, template_name: string, status: string, whatsapp_message_id: string|null}
-     */
-    public function sendSecondReminder(Client $client): array
-    {
-        $template = (string) config('services.whatsapp.templates.second_reminder');
-
-        return $this->sendTemplate($client, $template);
+        return 'whatsapp';
     }
 
     public function hasRealCredentials(): bool
@@ -42,10 +30,33 @@ class WhatsAppService
             && filled(config('services.whatsapp.phone_number_id'));
     }
 
-    /**
-     * @return array{client_id: int|null, template_name: string, status: string, whatsapp_message_id: string|null}
-     */
-    private function sendTemplate(Client $client, string $template): array
+    public function defaultChatId(Client $client): ?string
+    {
+        $digits = PhoneNumber::digits($client->phone);
+
+        return $digits;
+    }
+
+    public function sendMessage(Client $client, string $text): Message
+    {
+        return $this->dispatchTemplate($client, $text, null);
+    }
+
+    public function sendFirstReminder(Client $client): Message
+    {
+        $template = (string) config('services.whatsapp.templates.first_reminder');
+
+        return $this->dispatchTemplate($client, $this->renderBody($client, $template), $template);
+    }
+
+    public function sendSecondReminder(Client $client): Message
+    {
+        $template = (string) config('services.whatsapp.templates.second_reminder');
+
+        return $this->dispatchTemplate($client, $this->renderBody($client, $template), $template);
+    }
+
+    private function dispatchTemplate(Client $client, string $body, ?string $template): Message
     {
         if (! $client->is_active || $client->consent_status !== 'approved') {
             Log::warning('WhatsApp: envio bloqueado por falta de consentimiento.', [
@@ -54,25 +65,16 @@ class WhatsAppService
                 'is_active' => $client->is_active,
             ]);
 
-            $this->recordOutgoing(
+            return $this->recordOutgoing(
                 $client,
-                $template,
-                $this->renderBody($client, $template),
+                $body,
                 null,
-                $this->normalizer::STATUS_CONSENT_DENIED,
+                MessageStatus::STATUS_CONSENT_DENIED,
                 null,
-                'Cliente sin consentimiento aprobado.'
+                'Cliente sin consentimiento aprobado.',
+                $template
             );
-
-            return [
-                'client_id' => $client->id,
-                'template_name' => $template,
-                'status' => $this->normalizer::STATUS_CONSENT_DENIED,
-                'whatsapp_message_id' => null,
-            ];
         }
-
-        $body = $this->renderBody($client, $template);
 
         if (! $this->hasRealCredentials()) {
             Log::info('WhatsApp: credenciales no configuradas, registro en modo pendiente.', [
@@ -80,25 +82,18 @@ class WhatsAppService
                 'template' => $template,
             ]);
 
-            $this->recordOutgoing(
+            return $this->recordOutgoing(
                 $client,
-                $template,
                 $body,
                 null,
-                $this->normalizer::STATUS_PENDING_CREDENTIALS,
+                MessageStatus::STATUS_PENDING_CREDENTIALS,
                 null,
-                null
+                null,
+                $template
             );
-
-            return [
-                'client_id' => $client->id,
-                'template_name' => $template,
-                'status' => $this->normalizer::STATUS_PENDING_CREDENTIALS,
-                'whatsapp_message_id' => null,
-            ];
         }
 
-        $payload = $this->buildTemplatePayload($client, $template);
+        $payload = $this->buildTemplatePayload($client, $body, $template);
         $url = $this->buildMessagesUrl();
 
         try {
@@ -110,7 +105,7 @@ class WhatsAppService
                 ->post($url, $payload)
                 ->throw();
         } catch (RequestException $exception) {
-            return $this->handleApiFailure($client, $template, $body, $exception);
+            return $this->handleApiFailure($client, $body, $exception, $template);
         }
 
         $messageId = data_get($response->json(), 'messages.0.id');
@@ -118,45 +113,40 @@ class WhatsAppService
         if (! is_string($messageId) || $messageId === '') {
             return $this->handleApiFailure(
                 $client,
-                $template,
                 $body,
                 null,
                 'Respuesta de WhatsApp sin messages[0].id',
-                null
+                $template
             );
         }
 
-        $message = $this->recordOutgoing(
+        return $this->recordOutgoing(
             $client,
-            $template,
             $body,
             $messageId,
-            $this->normalizer::STATUS_SENT,
+            MessageStatus::STATUS_SENT,
             null,
-            null
+            null,
+            $template
         );
-
-        return [
-            'client_id' => $client->id,
-            'template_name' => $template,
-            'status' => $message->status,
-            'whatsapp_message_id' => $message->whatsapp_message_id,
-        ];
     }
 
     /**
      * @return array<string, mixed>
      */
-    private function buildTemplatePayload(Client $client, string $template): array
+    private function buildTemplatePayload(Client $client, string $body, ?string $template): array
     {
         $language = (string) config('services.whatsapp.template_language');
 
-        return [
+        $payload = [
             'messaging_product' => 'whatsapp',
             'recipient_type' => 'individual',
             'to' => $this->extractDigits($client->phone),
-            'type' => 'template',
-            'template' => [
+            'type' => $template !== null ? 'template' : 'text',
+        ];
+
+        if ($template !== null) {
+            $payload['template'] = [
                 'name' => $template,
                 'language' => [
                     'code' => $language,
@@ -170,8 +160,12 @@ class WhatsAppService
                         ],
                     ],
                 ],
-            ],
-        ];
+            ];
+        } else {
+            $payload['text'] = ['body' => $body];
+        }
+
+        return $payload;
     }
 
     private function buildMessagesUrl(): string
@@ -214,17 +208,14 @@ class WhatsAppService
         return $digits;
     }
 
-    /**
-     * @return array{client_id: int|null, template_name: string, status: string, whatsapp_message_id: string|null}
-     */
     private function handleApiFailure(
         Client $client,
-        string $template,
         string $body,
         ?RequestException $exception,
+        ?string $template,
         ?string $fallbackMessage = null,
         ?int $fallbackCode = null,
-    ): array {
+    ): Message {
         $statusCode = $exception?->response?->status();
         $errorBody = $exception?->response?->json();
         $errorCode = $errorBody['error']['code'] ?? $fallbackCode;
@@ -240,38 +231,32 @@ class WhatsAppService
             'error_message' => $humanMessage,
         ]);
 
-        $this->recordOutgoing(
+        return $this->recordOutgoing(
             $client,
-            $template,
             $body,
             null,
-            $this->normalizer::STATUS_ERROR,
-            $errorCode,
-            $humanMessage
+            MessageStatus::STATUS_ERROR,
+            $errorCode !== null ? (string) $errorCode : null,
+            $humanMessage,
+            $template
         );
-
-        return [
-            'client_id' => $client->id,
-            'template_name' => $template,
-            'status' => $this->normalizer::STATUS_ERROR,
-            'whatsapp_message_id' => null,
-        ];
     }
 
     private function recordOutgoing(
         Client $client,
-        string $template,
         string $body,
-        ?string $whatsappMessageId,
+        ?string $providerMessageId,
         string $status,
         int|string|null $errorCode,
         ?string $errorMessage,
-    ): WhatsAppMessage {
+        ?string $template,
+    ): Message {
         $payload = [
             'client_id' => $client->id,
+            'provider' => $this->name(),
             'direction' => 'outgoing',
-            'whatsapp_message_id' => $whatsappMessageId,
-            'message_type' => 'template',
+            'provider_message_id' => $providerMessageId,
+            'message_type' => $template !== null ? 'template' : 'text',
             'template_name' => $template,
             'body' => $body,
             'status' => $status,
@@ -279,10 +264,10 @@ class WhatsAppService
             'error_message' => $errorMessage,
         ];
 
-        if ($status === $this->normalizer::STATUS_SENT) {
+        if ($status === MessageStatus::STATUS_SENT) {
             $payload['sent_at'] = now();
         }
 
-        return WhatsAppMessage::create($payload);
+        return Message::create($payload);
     }
 }

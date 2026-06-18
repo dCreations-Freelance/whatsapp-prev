@@ -248,4 +248,39 @@ class ClientControllerTest extends TestCase
 
         $this->assertDatabaseHas('clients', ['id' => $client->id, 'is_active' => true]);
     }
+
+    public function test_store_persists_provider_chat_id(): void
+    {
+        $response = $this->actingAs($this->admin)->post('/clientes', [
+            'name' => 'Cliente Telegram',
+            'phone' => '+34611223344',
+            'provider_chat_id' => '555111222',
+            'visit_day' => 'monday',
+            'consent_status' => 'approved',
+        ]);
+
+        $response->assertRedirect();
+        $this->assertDatabaseHas('clients', [
+            'name' => 'Cliente Telegram',
+            'provider_chat_id' => '555111222',
+        ]);
+    }
+
+    public function test_update_persists_provider_chat_id(): void
+    {
+        $client = Client::factory()->create(['provider_chat_id' => null]);
+
+        $this->actingAs($this->admin)->patch("/clientes/{$client->id}", [
+            'name' => $client->name,
+            'phone' => $client->phone,
+            'provider_chat_id' => '777888999',
+            'visit_day' => $client->visit_day,
+            'consent_status' => $client->consent_status,
+        ]);
+
+        $this->assertDatabaseHas('clients', [
+            'id' => $client->id,
+            'provider_chat_id' => '777888999',
+        ]);
+    }
 }

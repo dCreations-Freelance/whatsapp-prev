@@ -1,6 +1,6 @@
-# Sistema de preventa por WhatsApp con IA
+# Sistema de preventa por WhatsApp/Telegram con IA
 
-Aplicación web interna para automatizar recordatorios de pedidos recurrentes por WhatsApp, interpretar respuestas con IA y preparar pedidos para revisión humana.
+Aplicación web interna para automatizar recordatorios de pedidos recurrentes por WhatsApp o Telegram, interpretar respuestas con IA y preparar pedidos para revisión humana.
 
 ## Objetivo
 
@@ -14,6 +14,7 @@ Reducir el trabajo manual de preventa con clientes recurrentes, manteniendo siem
 - Laravel Scheduler
 - Laravel Queues
 - WhatsApp Business Cloud API
+- Telegram Bot API
 - OpenAI API o Gemini API
 - Docker
 

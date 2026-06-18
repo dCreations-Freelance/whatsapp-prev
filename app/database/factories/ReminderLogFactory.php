@@ -16,7 +16,7 @@ class ReminderLogFactory extends Factory
             'client_id' => Client::factory(),
             'reminder_type' => 'first_reminder',
             'status' => 'pending',
-            'whatsapp_message_id' => null,
+            'provider_message_id' => null,
             'scheduled_for' => now(),
             'sent_at' => null,
         ];

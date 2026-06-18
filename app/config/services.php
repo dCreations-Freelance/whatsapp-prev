@@ -50,6 +50,17 @@ return [
         'template_language' => env('WHATSAPP_TEMPLATE_LANGUAGE', 'es_ES'),
     ],
 
+    'telegram' => [
+        'bot_token' => env('TELEGRAM_BOT_TOKEN'),
+        'webhook_secret' => env('TELEGRAM_WEBHOOK_SECRET'),
+        'api_base_url' => 'https://api.telegram.org',
+        'parse_mode' => env('TELEGRAM_PARSE_MODE', ''),
+    ],
+
+    'messaging' => [
+        'default_provider' => env('MESSAGING_PROVIDER', 'whatsapp'),
+    ],
+
     'ai' => [
         'provider' => env('AI_PROVIDER', 'openai'),
         'model' => env('AI_MODEL', 'gpt-4o-mini'),

@@ -12,7 +12,7 @@ class AIClientGeneratorService
     public function generate(string $prompt): string
     {
         $systemPrompt = <<<'EOT'
-Eres un generador de datos de clientes para un sistema de preventa por WhatsApp.
+Eres un generador de datos de clientes para un sistema de preventa por mensajeria.
 Genera exactamente 10 clientes ficticios en formato CSV con estas columnas:
 nombre,telefono,dia,pedido,notas
 
@@ -29,17 +29,17 @@ EOT;
 
         try {
             $response = Http::withHeaders([
-                'Authorization' => 'Bearer ' . config('services.ai.api_key', ''),
+                'Authorization' => 'Bearer '.config('services.ai.api_key', ''),
                 'Content-Type' => 'application/json',
             ])->timeout(30)->post('https://api.openai.com/v1/chat/completions', [
-                        'model' => config('services.ai.model', 'gpt-4o-mini'),
-                        'messages' => [
-                            ['role' => 'system', 'content' => $systemPrompt],
-                            ['role' => 'user', 'content' => "Genera clientes para: {$prompt}"],
-                        ],
-                        'temperature' => 0.8,
-                        'max_tokens' => 1000,
-                    ]);
+                'model' => config('services.ai.model', 'gpt-4o-mini'),
+                'messages' => [
+                    ['role' => 'system', 'content' => $systemPrompt],
+                    ['role' => 'user', 'content' => "Genera clientes para: {$prompt}"],
+                ],
+                'temperature' => 0.8,
+                'max_tokens' => 1000,
+            ]);
 
             if ($response->failed()) {
                 Log::error('AI CSV generation failed', [
@@ -138,7 +138,7 @@ EOT;
         $csv = "nombre,telefono,dia,pedido,notas\n";
 
         for ($i = 0; $i < 10; $i++) {
-            $phone = '+34' . rand(1000000000, 9999999999);
+            $phone = '+34'.rand(1000000000, 9999999999);
             $day = self::DAYS[array_rand(self::DAYS)];
             $csv .= "{$names[$i]},{$phone},{$day},{$products[$i]},{$notes[$i]}\n";
         }

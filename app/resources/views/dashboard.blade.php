@@ -23,7 +23,7 @@
             <div class="border-b border-slate-200 px-5 py-4">
                 <h2 class="font-semibold text-slate-950">Pedidos pendientes de revision</h2>
             </div>
-            <div class="p-5 text-sm text-slate-500">La bandeja se activara al crear pedidos desde WhatsApp e IA.</div>
+            <div class="p-5 text-sm text-slate-500">La bandeja se activara al crear pedidos desde la mensajeria y la IA.</div>
         </section>
 
         <section class="rounded-xl border border-slate-200 bg-white shadow-sm">

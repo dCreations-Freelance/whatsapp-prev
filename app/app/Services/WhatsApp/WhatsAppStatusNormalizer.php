@@ -2,36 +2,20 @@
 
 namespace App\Services\WhatsApp;
 
+use App\Services\Messaging\MessageStatus;
+
 class WhatsAppStatusNormalizer
 {
-    public const STATUS_SENT = 'sent';
-
-    public const STATUS_DELIVERED = 'delivered';
-
-    public const STATUS_READ = 'read';
-
-    public const STATUS_FAILED = 'failed';
-
-    public const STATUS_RECEIVED = 'received';
-
-    public const STATUS_PENDING_CREDENTIALS = 'pending_credentials';
-
-    public const STATUS_CONSENT_DENIED = 'consent_denied';
-
-    public const STATUS_ERROR = 'error';
-
-    public const STATUS_UNKNOWN = 'unknown';
-
     /**
      * Meta event names that arrive on the webhook.
      *
      * @var array<int, string>
      */
     private const META_STATUSES = [
-        self::STATUS_SENT,
-        self::STATUS_DELIVERED,
-        self::STATUS_READ,
-        self::STATUS_FAILED,
+        MessageStatus::STATUS_SENT,
+        MessageStatus::STATUS_DELIVERED,
+        MessageStatus::STATUS_READ,
+        MessageStatus::STATUS_FAILED,
     ];
 
     /**
@@ -40,14 +24,15 @@ class WhatsAppStatusNormalizer
      * @var array<string, string>
      */
     private const STATUS_MAP = [
-        self::STATUS_SENT => self::STATUS_SENT,
-        self::STATUS_DELIVERED => self::STATUS_DELIVERED,
-        self::STATUS_READ => self::STATUS_READ,
-        self::STATUS_FAILED => self::STATUS_FAILED,
-        self::STATUS_RECEIVED => self::STATUS_RECEIVED,
-        self::STATUS_PENDING_CREDENTIALS => self::STATUS_PENDING_CREDENTIALS,
-        self::STATUS_CONSENT_DENIED => self::STATUS_CONSENT_DENIED,
-        self::STATUS_ERROR => self::STATUS_ERROR,
+        MessageStatus::STATUS_SENT => MessageStatus::STATUS_SENT,
+        MessageStatus::STATUS_DELIVERED => MessageStatus::STATUS_DELIVERED,
+        MessageStatus::STATUS_READ => MessageStatus::STATUS_READ,
+        MessageStatus::STATUS_FAILED => MessageStatus::STATUS_FAILED,
+        MessageStatus::STATUS_RECEIVED => MessageStatus::STATUS_RECEIVED,
+        MessageStatus::STATUS_PENDING_CREDENTIALS => MessageStatus::STATUS_PENDING_CREDENTIALS,
+        MessageStatus::STATUS_CONSENT_DENIED => MessageStatus::STATUS_CONSENT_DENIED,
+        MessageStatus::STATUS_MISSING_CHAT_ID => MessageStatus::STATUS_MISSING_CHAT_ID,
+        MessageStatus::STATUS_ERROR => MessageStatus::STATUS_ERROR,
     ];
 
     /**
@@ -66,13 +51,13 @@ class WhatsAppStatusNormalizer
     public function normalize(?string $raw): string
     {
         if ($raw === null) {
-            return self::STATUS_UNKNOWN;
+            return MessageStatus::STATUS_UNKNOWN;
         }
 
         $key = mb_strtolower(trim($raw));
 
         if ($key === '') {
-            return self::STATUS_UNKNOWN;
+            return MessageStatus::STATUS_UNKNOWN;
         }
 
         if (array_key_exists($key, self::STATUS_MAP)) {
@@ -83,7 +68,7 @@ class WhatsAppStatusNormalizer
             return $key;
         }
 
-        return self::STATUS_UNKNOWN;
+        return MessageStatus::STATUS_UNKNOWN;
     }
 
     public function errorMessageForCode(int|string|null $code): ?string
@@ -102,6 +87,6 @@ class WhatsAppStatusNormalizer
      */
     public function allowedStatuses(): array
     {
-        return array_values(self::STATUS_MAP);
+        return MessageStatus::all();
     }
 }

@@ -5,7 +5,6 @@ namespace App\Console\Commands;
 use App\Models\User;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\ValidationException;
 
 class MakeUserCommand extends Command
 {
@@ -31,6 +30,7 @@ class MakeUserCommand extends Command
 
             if ($password !== $passwordConfirmation) {
                 $this->error('Las contrasenas no coinciden.');
+
                 return Command::FAILURE;
             }
         }
@@ -46,6 +46,7 @@ class MakeUserCommand extends Command
             foreach ($validator->errors()->all() as $error) {
                 $this->error($error);
             }
+
             return Command::FAILURE;
         }
 
@@ -57,11 +58,11 @@ class MakeUserCommand extends Command
             'is_active' => ! $this->option('inactive'),
         ]);
 
-        $this->info("Usuario creado correctamente:");
+        $this->info('Usuario creado correctamente:');
         $this->line("  Nombre: {$user->name}");
         $this->line("  Email: {$user->email}");
         $this->line("  Rol: {$user->role}");
-        $this->line("  Estado: " . ($user->is_active ? 'Activo' : 'Inactivo'));
+        $this->line('  Estado: '.($user->is_active ? 'Activo' : 'Inactivo'));
 
         return Command::SUCCESS;
     }

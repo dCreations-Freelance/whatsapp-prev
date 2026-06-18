@@ -35,6 +35,16 @@
                     <dd class="font-medium text-slate-900">{{ $client->phone }}</dd>
                 </div>
                 <div class="flex justify-between py-2">
+                    <dt class="text-slate-500">Chat ID</dt>
+                    <dd class="font-medium text-slate-900">
+                        @if ($client->provider_chat_id)
+                            {{ $client->provider_chat_id }}
+                        @else
+                            <span class="text-slate-400">Sin vincular</span>
+                        @endif
+                    </dd>
+                </div>
+                <div class="flex justify-between py-2">
                     <dt class="text-slate-500">Dia de visita</dt>
                     <dd class="font-medium text-slate-900">{{ $days[$client->visit_day] ?? $client->visit_day }}</dd>
                 </div>
@@ -141,21 +151,23 @@
                 <div class="border-b border-slate-200 px-5 py-4">
                     <h2 class="font-semibold text-slate-950">Mensajes recientes</h2>
                 </div>
-                @if ($client->whatsappMessages->count() > 0)
+                @if ($client->messages->count() > 0)
                     <div class="overflow-x-auto">
                         <table class="w-full text-sm">
                             <thead>
                                 <tr class="border-b border-slate-100 text-left text-xs font-medium text-slate-500">
                                     <th class="px-4 py-3">Fecha</th>
+                                    <th class="px-4 py-3">Canal</th>
                                     <th class="px-4 py-3">Direccion</th>
                                     <th class="px-4 py-3">Estado</th>
                                     <th class="px-4 py-3">Mensaje</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100">
-                                @foreach ($client->whatsappMessages as $msg)
+                                @foreach ($client->messages as $msg)
                                     <tr class="hover:bg-slate-50">
                                         <td class="px-4 py-3 text-slate-600">{{ ($msg->sent_at ?? $msg->created_at)->format('d/m/Y H:i') }}</td>
+                                        <td class="px-4 py-3 text-xs font-medium uppercase text-slate-500">{{ $msg->provider }}</td>
                                         <td class="px-4 py-3">
                                             <span class="inline-flex items-center gap-1 text-xs font-medium {{ $msg->direction === 'outgoing' ? 'text-blue-600' : 'text-slate-600' }}">
                                                 {{ $msg->direction === 'outgoing' ? 'Enviado' : 'Recibido' }}

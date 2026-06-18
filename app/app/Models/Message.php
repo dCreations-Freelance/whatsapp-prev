@@ -6,16 +6,17 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-class WhatsAppMessage extends Model
+class Message extends Model
 {
     use HasFactory;
 
-    protected $table = 'whatsapp_messages';
+    protected $table = 'messages';
 
     protected $fillable = [
         'client_id',
+        'provider',
         'direction',
-        'whatsapp_message_id',
+        'provider_message_id',
         'message_type',
         'template_name',
         'body',

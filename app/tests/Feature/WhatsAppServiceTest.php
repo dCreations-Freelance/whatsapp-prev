@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Contracts\MessagingService;
 use App\Models\Client;
 use App\Services\WhatsApp\WhatsAppService;
 use App\Services\WhatsApp\WhatsAppStatusNormalizer;
@@ -47,18 +48,19 @@ class WhatsAppServiceTest extends TestCase
             'usual_order' => '10 cajas',
         ]);
 
-        $result = $this->makeService()->sendFirstReminder($client);
+        $message = $this->makeService()->sendFirstReminder($client);
 
         Http::assertNothingSent();
-        $this->assertSame('pending_credentials', $result['status']);
-        $this->assertNull($result['whatsapp_message_id']);
+        $this->assertSame('pending_credentials', $message->status);
+        $this->assertNull($message->provider_message_id);
 
-        $this->assertDatabaseHas('whatsapp_messages', [
+        $this->assertDatabaseHas('messages', [
             'client_id' => $client->id,
+            'provider' => 'whatsapp',
             'direction' => 'outgoing',
             'template_name' => 'first_reminder',
             'status' => 'pending_credentials',
-            'whatsapp_message_id' => null,
+            'provider_message_id' => null,
         ]);
     }
 
@@ -81,7 +83,7 @@ class WhatsAppServiceTest extends TestCase
             'usual_order' => '10 cajas',
         ]);
 
-        $result = $this->makeService()->sendFirstReminder($client);
+        $message = $this->makeService()->sendFirstReminder($client);
 
         Http::assertSent(function (Request $request) use ($client) {
             if (! str_contains($request->url(), '/v20.0/1234567890/messages')) {
@@ -99,15 +101,16 @@ class WhatsAppServiceTest extends TestCase
                 && $body['template']['components'][0]['parameters'][1]['text'] === '10 cajas';
         });
 
-        $this->assertSame('sent', $result['status']);
-        $this->assertSame('wamid.ABCDE', $result['whatsapp_message_id']);
+        $this->assertSame('sent', $message->status);
+        $this->assertSame('wamid.ABCDE', $message->provider_message_id);
 
-        $this->assertDatabaseHas('whatsapp_messages', [
+        $this->assertDatabaseHas('messages', [
             'client_id' => $client->id,
+            'provider' => 'whatsapp',
             'direction' => 'outgoing',
             'template_name' => 'first_reminder',
             'status' => 'sent',
-            'whatsapp_message_id' => 'wamid.ABCDE',
+            'provider_message_id' => 'wamid.ABCDE',
         ]);
     }
 
@@ -129,13 +132,14 @@ class WhatsAppServiceTest extends TestCase
             'phone' => '+34611223344',
         ]);
 
-        $result = $this->makeService()->sendFirstReminder($client);
+        $message = $this->makeService()->sendFirstReminder($client);
 
-        $this->assertSame('error', $result['status']);
-        $this->assertNull($result['whatsapp_message_id']);
+        $this->assertSame('error', $message->status);
+        $this->assertNull($message->provider_message_id);
 
-        $this->assertDatabaseHas('whatsapp_messages', [
+        $this->assertDatabaseHas('messages', [
             'client_id' => $client->id,
+            'provider' => 'whatsapp',
             'direction' => 'outgoing',
             'template_name' => 'first_reminder',
             'status' => 'error',
@@ -157,13 +161,14 @@ class WhatsAppServiceTest extends TestCase
             'phone' => '+34611223344',
         ]);
 
-        $result = $this->makeService()->sendFirstReminder($client);
+        $message = $this->makeService()->sendFirstReminder($client);
 
         Http::assertNothingSent();
-        $this->assertSame('consent_denied', $result['status']);
+        $this->assertSame('consent_denied', $message->status);
 
-        $this->assertDatabaseHas('whatsapp_messages', [
+        $this->assertDatabaseHas('messages', [
             'client_id' => $client->id,
+            'provider' => 'whatsapp',
             'direction' => 'outgoing',
             'template_name' => 'first_reminder',
             'status' => 'consent_denied',
@@ -183,10 +188,10 @@ class WhatsAppServiceTest extends TestCase
             'phone' => '+34611223344',
         ]);
 
-        $result = $this->makeService()->sendFirstReminder($client);
+        $message = $this->makeService()->sendFirstReminder($client);
 
         Http::assertNothingSent();
-        $this->assertSame('consent_denied', $result['status']);
+        $this->assertSame('consent_denied', $message->status);
     }
 
     public function test_send_second_reminder_uses_second_template(): void
@@ -202,14 +207,14 @@ class WhatsAppServiceTest extends TestCase
 
         $client = Client::factory()->withConsent()->create(['phone' => '+34611223344']);
 
-        $result = $this->makeService()->sendSecondReminder($client);
+        $message = $this->makeService()->sendSecondReminder($client);
 
         Http::assertSent(function (Request $request) {
             return $request->data()['template']['name'] === 'second_reminder';
         });
 
-        $this->assertSame('second_reminder', $result['template_name']);
-        $this->assertSame('sent', $result['status']);
+        $this->assertSame('second_reminder', $message->template_name);
+        $this->assertSame('sent', $message->status);
     }
 
     public function test_failed_api_response_without_message_id_is_recorded_as_error(): void
@@ -225,13 +230,21 @@ class WhatsAppServiceTest extends TestCase
 
         $client = Client::factory()->withConsent()->create(['phone' => '+34611223344']);
 
-        $result = $this->makeService()->sendFirstReminder($client);
+        $message = $this->makeService()->sendFirstReminder($client);
 
-        $this->assertSame('error', $result['status']);
+        $this->assertSame('error', $message->status);
 
-        $this->assertDatabaseHas('whatsapp_messages', [
+        $this->assertDatabaseHas('messages', [
             'client_id' => $client->id,
             'status' => 'error',
         ]);
+    }
+
+    public function test_service_implements_messaging_interface(): void
+    {
+        $service = $this->makeService();
+
+        $this->assertSame('whatsapp', $service->name());
+        $this->assertInstanceOf(MessagingService::class, $service);
     }
 }

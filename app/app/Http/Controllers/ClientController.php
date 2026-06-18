@@ -68,7 +68,7 @@ class ClientController extends Controller
 
     public function show(Client $client): View
     {
-        $client->load(['orders' => fn ($q) => $q->latest()->limit(20), 'whatsappMessages' => fn ($q) => $q->latest()->limit(20)]);
+        $client->load(['orders' => fn ($q) => $q->latest()->limit(20), 'messages' => fn ($q) => $q->latest()->limit(20)]);
 
         $days = [
             'monday' => 'Lunes',

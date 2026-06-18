@@ -20,6 +20,14 @@
 - Registrar mensajes enviados y recibidos.
 - Registrar estados de entrega y errores.
 
+## Fase 2.1 - Arquitectura multi-proveedor + Telegram
+
+- Interfaz `MessagingService` con WhatsAppService y TelegramService.
+- Refactor de `whatsapp_messages` a tabla multi-proveedor `messages`.
+- Identificador `provider_chat_id` en `clients` para vincular chats de Telegram.
+- Comando artisan para registrar el webhook en Telegram.
+- Tests con payloads de ejemplo.
+
 ## Fase 3 - Recordatorios
 
 - Crear comando programado diario.

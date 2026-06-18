@@ -17,6 +17,7 @@ class UpdateClientRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'phone' => ['required', 'string', 'max:20', Rule::unique('clients', 'phone')->ignore($this->route('client')), 'regex:/^\+?[1-9]\d{6,14}$/'],
+            'provider_chat_id' => ['nullable', 'string', 'max:255'],
             'visit_day' => ['required', 'string', 'in:monday,tuesday,wednesday,thursday,friday,saturday,sunday'],
             'usual_order' => ['nullable', 'string', 'max:65535'],
             'notes' => ['nullable', 'string', 'max:65535'],

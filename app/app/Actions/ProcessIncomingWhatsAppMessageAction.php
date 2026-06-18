@@ -3,7 +3,8 @@
 namespace App\Actions;
 
 use App\Models\Client;
-use App\Models\WhatsAppMessage;
+use App\Models\Message;
+use App\Services\Messaging\MessageStatus;
 use App\Support\PhoneNumber;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Log;
@@ -13,24 +14,25 @@ class ProcessIncomingWhatsAppMessageAction
     /**
      * @param  array{from: string, id: string, type: string, body: string, timestamp: ?CarbonImmutable, profile_name: mixed, raw: mixed}  $message
      */
-    public function execute(array $message): WhatsAppMessage
+    public function execute(array $message): Message
     {
         $client = $this->findClientByPhone($message['from'] ?? null);
 
         if ($client === null) {
             Log::warning('WhatsApp: mensaje recibido de telefono no registrado.', [
                 'from' => $message['from'] ?? null,
-                'whatsapp_message_id' => $message['id'] ?? null,
+                'provider_message_id' => $message['id'] ?? null,
             ]);
         }
 
-        $record = WhatsAppMessage::create([
+        $record = Message::create([
             'client_id' => $client?->id,
+            'provider' => 'whatsapp',
             'direction' => 'incoming',
-            'whatsapp_message_id' => $message['id'] ?? null,
+            'provider_message_id' => $message['id'] ?? null,
             'message_type' => $message['type'] ?? 'text',
             'body' => $message['body'] ?? null,
-            'status' => 'received',
+            'status' => MessageStatus::STATUS_RECEIVED,
             'received_at' => $message['timestamp'] ?? now(),
         ]);
 

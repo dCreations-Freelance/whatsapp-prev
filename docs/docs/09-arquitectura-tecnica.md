@@ -10,6 +10,7 @@
 - Redis opcional
 - Blade o Livewire para panel interno
 - WhatsApp Business Cloud API
+- Telegram Bot API
 - OpenAI API o Gemini API para interpretación
 - Docker para entorno local
 
@@ -26,25 +27,39 @@ Responsable de:
 - webhooks;
 - integración IA;
 - integración WhatsApp;
+- integración Telegram;
 - scheduler.
 
+### MessagingService (interfaz)
+
+Interfaz comun para todos los proveedores de mensajeria (`App\Contracts\MessagingService`). Expone `name()`, `hasRealCredentials()`, `defaultChatId(Client)`, `sendMessage(Client, text)`, `sendFirstReminder(Client)` y `sendSecondReminder(Client)`. El proveedor activo se elige en runtime con `MESSAGING_PROVIDER`; el binding esta en `AppServiceProvider`.
+
+Implementaciones:
+
+- `App\Services\WhatsApp\WhatsAppService` — usa plantillas y firma HMAC.
+- `App\Services\Telegram\TelegramService` — usa `sendMessage` y valida `X-Telegram-Bot-Api-Secret-Token`.
+
 ### WhatsAppService
-
-Servicio encargado de:
-
-- enviar plantillas;
-- enviar mensajes permitidos;
-- procesar estados;
-- registrar errores.
 
 Pieza: `App\Services\WhatsApp\WhatsAppService`.
 
 Apoyado por:
 
-- `App\Services\WhatsApp\WhatsAppStatusNormalizer` — catálogo único de estados y mensajes de error.
-- `App\Actions\ProcessWhatsAppStatusUpdateAction` — aplica los updates a `whatsapp_messages`.
-- `App\Actions\ProcessIncomingWhatsAppMessageAction` — identifica al cliente por teléfono y guarda el mensaje.
+- `App\Services\WhatsApp\WhatsAppStatusNormalizer` — catálogo de estados y mensajes de error Meta.
+- `App\Actions\ProcessWhatsAppStatusUpdateAction` — aplica delivered/read/failed a `messages` filtrando por `provider='whatsapp'`.
+- `App\Actions\ProcessIncomingWhatsAppMessageAction` — identifica al cliente por teléfono y guarda el mensaje como `provider='whatsapp'`.
 - `App\Http\Controllers\Webhooks\WhatsAppWebhookController` — endpoints `GET/POST /webhooks/whatsapp` con verificación por `WHATSAPP_VERIFY_TOKEN` y validación de firma HMAC-SHA256 con `WHATSAPP_APP_SECRET`.
+
+### TelegramService
+
+Pieza: `App\Services\Telegram\TelegramService`.
+
+Apoyado por:
+
+- `App\Services\Telegram\TelegramStatusNormalizer` — catálogo de errores HTTP-style de la Bot API.
+- `App\Actions\ProcessIncomingTelegramMessageAction` — identifica al cliente por `provider_chat_id` y guarda el mensaje como `provider='telegram'`.
+- `App\Http\Controllers\Webhooks\TelegramWebhookController` — `POST /webhooks/telegram` con validación de `X-Telegram-Bot-Api-Secret-Token`.
+- `App\Console\Commands\MessagingRegisterWebhookCommand` — `php artisan messaging:register-webhook --provider=telegram` para registrar el webhook via `setWebhook`.
 
 ### AIOrderInterpreterService
 
@@ -68,13 +83,13 @@ Proceso programado encargado de:
 
 Controlador encargado de:
 
-- recibir eventos de WhatsApp;
-- validar webhook (token + firma HMAC-SHA256);
+- recibir eventos de WhatsApp o Telegram;
+- validar webhook (verify_token + firma HMAC-SHA256 para WhatsApp; `X-Telegram-Bot-Api-Secret-Token` para Telegram);
 - guardar mensajes;
 - lanzar interpretación IA;
 - crear pedido pendiente.
 
-Implementado en `App\Http\Controllers\Webhooks\WhatsAppWebhookController`. Rutas registradas en `routes/webhooks.php` y excluidas de CSRF en `bootstrap/app.php`.
+Implementado en `App\Http\Controllers\Webhooks\WhatsAppWebhookController` y `App\Http\Controllers\Webhooks\TelegramWebhookController`. Rutas registradas en `routes/webhooks.php` y excluidas de CSRF en `bootstrap/app.php` (exclusion generica `webhooks/*`).
 
 ## Principios técnicos
 
@@ -89,26 +104,39 @@ Implementado en `App\Http\Controllers\Webhooks\WhatsAppWebhookController`. Rutas
 
 ```txt
 app/
+  Contracts/
+    MessagingService.php
   Actions/
     SendDailyRemindersAction.php
     ProcessIncomingWhatsAppMessageAction.php
+    ProcessIncomingTelegramMessageAction.php
     ProcessWhatsAppStatusUpdateAction.php
     CreateOrderFromAIInterpretationAction.php
     ReviewOrderAction.php
   Services/
+    Messaging/
+      MessageStatus.php
     WhatsApp/
       WhatsAppService.php
       WhatsAppWebhookParser.php
       WhatsAppStatusNormalizer.php
+    Telegram/
+      TelegramService.php
+      TelegramWebhookParser.php
+      TelegramStatusNormalizer.php
     AI/
       AIOrderInterpreterService.php
       AIJsonValidator.php
   Support/
     PhoneNumber.php
+  Console/
+    Commands/
+      MakeUserCommand.php
+      MessagingRegisterWebhookCommand.php
   Models/
     Client.php
     Order.php
-    WhatsAppMessage.php
+    Message.php
     AIInterpretation.php
     ReminderLog.php
     Offer.php
@@ -117,6 +145,7 @@ app/
       Admin/
       Webhooks/
         WhatsAppWebhookController.php
+        TelegramWebhookController.php
   routes/
     webhooks.php
 ```

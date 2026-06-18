@@ -4,7 +4,7 @@
 
 Este documento define las entidades principales del MVP y sus relaciones.
 
-El modelo está diseñado para un sistema de preventa por WhatsApp con IA, revisión humana y sin integración ERP en la primera versión.
+El modelo está diseñado para un sistema de preventa por WhatsApp/Telegram con IA, revisión humana y sin integración ERP en la primera versión.
 
 ## Diagrama ER en texto
 
@@ -56,22 +56,22 @@ El modelo está diseñado para un sistema de preventa por WhatsApp con IA, revis
 └─────────────────────┘
 
 ┌──────────────┐        1                 N       ┌────────────────────┐
-│ clients      │──────────────────────────────────▶│ whatsapp_messages  │
+│ clients      │──────────────────────────────────▶│ messages           │
 ├──────────────┤                                   ├────────────────────┤
 │ id PK        │                                   │ id PK              │
 │ name         │                                   │ client_id FK       │
-│ phone        │                                   │ direction          │
-│ visit_day    │                                   │ whatsapp_msg_id    │
+│ phone        │                                   │ provider           │
+│ provider_chat│                                   │ direction          │
+│ visit_day    │                                   │ provider_msg_id    │
 │ usual_order  │                                   │ message_type       │
-│ notes        │                                   │ template_name      │
-│ consent      │                                   │ body               │
-│ is_active    │                                   │ status             │
-│ last_contact │                                   │ error_code         │
+│ consent      │                                   │ template_name      │
+│ is_active    │                                   │ body               │
+│ last_contact │                                   │ status             │
 └──────┬───────┘                                   │ sent_at            │
-       │ 1                                         │ received_at        │
-       │                                           └────────────────────┘
-       │
-       │ N
+        │ 1                                         │ received_at        │
+        │                                           └────────────────────┘
+        │
+        │ N
 ┌──────▼────────┐
 │ orders        │
 └───────────────┘
@@ -115,11 +115,15 @@ Un usuario interno puede revisar muchos pedidos.
 
 `orders.reviewed_by` referencia a `users.id`.
 
-### clients 1:N whatsapp_messages
+### clients 1:N messages
 
-Un cliente puede tener muchos mensajes enviados y recibidos.
+Un cliente puede tener muchos mensajes enviados y recibidos, en cualquier proveedor.
 
-`whatsapp_messages.client_id` referencia a `clients.id`.
+`messages.client_id` referencia a `clients.id`.
+
+### clients.provider_chat_id
+
+`clients.provider_chat_id` guarda el identificador del chat del proveedor (por ejemplo, el `chat_id` numerico de Telegram). Es independiente de `clients.phone` (que sigue siendo el telefono real) y se rellena manualmente desde el panel.
 
 ### clients 1:N orders
 
@@ -160,7 +164,7 @@ Entidad independiente para configuración global.
 | Relación | Cardinalidad | Descripción |
 |---|---:|---|
 | users -> orders | 1:N | Un usuario revisa muchos pedidos |
-| clients -> whatsapp_messages | 1:N | Un cliente tiene muchos mensajes |
+| clients -> messages | 1:N | Un cliente tiene muchos mensajes (cualquier proveedor) |
 | clients -> orders | 1:N | Un cliente tiene muchos pedidos |
 | orders -> ai_interpretations | 1:N | Un pedido puede tener varias interpretaciones |
 | clients -> reminder_logs | 1:N | Un cliente recibe muchos recordatorios |
@@ -172,7 +176,7 @@ Imprescindibles:
 
 - users
 - clients
-- whatsapp_messages
+- messages
 - orders
 - ai_interpretations
 - reminder_logs

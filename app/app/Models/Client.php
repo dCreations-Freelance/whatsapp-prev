@@ -13,6 +13,7 @@ class Client extends Model
     protected $fillable = [
         'name',
         'phone',
+        'provider_chat_id',
         'visit_day',
         'usual_order',
         'notes',
@@ -34,9 +35,9 @@ class Client extends Model
         return $this->hasMany(Order::class);
     }
 
-    public function whatsappMessages(): HasMany
+    public function messages(): HasMany
     {
-        return $this->hasMany(WhatsAppMessage::class);
+        return $this->hasMany(Message::class);
     }
 
     public function aiInterpretations(): HasMany

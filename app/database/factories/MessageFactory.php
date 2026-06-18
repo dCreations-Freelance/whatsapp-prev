@@ -3,19 +3,20 @@
 namespace Database\Factories;
 
 use App\Models\Client;
-use App\Models\WhatsAppMessage;
+use App\Models\Message;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
-class WhatsAppMessageFactory extends Factory
+class MessageFactory extends Factory
 {
-    protected $model = WhatsAppMessage::class;
+    protected $model = Message::class;
 
     public function definition(): array
     {
         return [
             'client_id' => Client::factory(),
+            'provider' => 'whatsapp',
             'direction' => 'outgoing',
-            'whatsapp_message_id' => 'wamid.'.fake()->bothify('#####################'),
+            'provider_message_id' => 'wamid.'.fake()->bothify('#####################'),
             'message_type' => 'template',
             'template_name' => 'first_reminder',
             'body' => fake()->sentence(),
@@ -76,6 +77,23 @@ class WhatsAppMessageFactory extends Factory
             'error_code' => '131031',
             'error_message' => 'Numero de telefono no registrado en WhatsApp.',
             'sent_at' => null,
+        ]);
+    }
+
+    public function forProvider(string $provider): static
+    {
+        return $this->state(fn () => [
+            'provider' => $provider,
+        ]);
+    }
+
+    public function telegram(): static
+    {
+        return $this->state(fn () => [
+            'provider' => 'telegram',
+            'provider_message_id' => (string) fake()->numberBetween(1, 999999999),
+            'message_type' => 'text',
+            'template_name' => null,
         ]);
     }
 }
