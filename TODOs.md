@@ -1,6 +1,6 @@
 # TODOs
 
-Proyecto: sistema interno de preventa por WhatsApp con IA.
+Proyecto: sistema interno de preventa por WhatsApp/Telegram con IA.
 
 Regla central del MVP: la IA no confirma pedidos automaticamente; todo pedido generado queda pendiente de revision humana.
 
@@ -80,14 +80,32 @@ Regla central del MVP: la IA no confirma pedidos automaticamente; todo pedido ge
 
 ## Fase 5 - WhatsApp
 
-- [ ] Configurar credenciales reales de WhatsApp Business Cloud API.
-- [ ] Crear envio real de plantilla de primer recordatorio.
-- [ ] Crear envio real de plantilla de segundo recordatorio.
-- [ ] Crear webhook de verificacion.
-- [ ] Crear webhook de recepcion de mensajes.
-- [ ] Registrar estados: enviado, entregado, leido y error.
-- [ ] Normalizar errores de WhatsApp.
-- [ ] Crear tests con payloads de ejemplo.
+- [x] Configurar credenciales reales de WhatsApp Business Cloud API.
+- [x] Crear envio real de plantilla de primer recordatorio.
+- [x] Crear envio real de plantilla de segundo recordatorio.
+- [x] Crear webhook de verificacion.
+- [x] Crear webhook de recepcion de mensajes.
+- [x] Registrar estados: enviado, entregado, leido y error.
+- [x] Normalizar errores de WhatsApp.
+- [x] Crear tests con payloads de ejemplo.
+
+## Fase 5.1 - Arquitectura Multi-Proveedor + Telegram
+
+- [ ] Crear interfaz `App\Contracts\MessagingService` con métodos: `sendMessage`, `sendFirstReminder`, `sendSecondReminder`.
+- [ ] Refactorizar `WhatsAppService` para que implemente `MessagingService`.
+- [ ] Crear migración para hacer `whatsapp_messages` multi-proveedor: añadir columna `provider`, renombrar `whatsapp_message_id` -> `provider_message_id`.
+- [ ] Actualizar modelo `WhatsAppMessage` para reflejar los cambios de esquema.
+- [ ] Configurar binding del contenedor en `AppServiceProvider` según variable de entorno `MESSAGING_PROVIDER`.
+- [ ] Añadir configuración de Telegram en `config/services.php` y `.env.example`.
+- [ ] Actualizar documentación y referencias a "WhatsApp" en vistas para ser multi-proveedor.
+- [ ] Crear `App\Services\Telegram\TelegramService` implementando `MessagingService`.
+- [ ] Implementar `sendMessage` mediante Bot API: `POST https://api.telegram.org/bot<TOKEN>/sendMessage`.
+- [ ] Obtener `chat_id` desde el campo `phone` del cliente (asumir que es el chat ID o vincularlo).
+- [ ] Crear `App\Services\Telegram\TelegramWebhookParser` para parsear updates de Telegram.
+- [ ] Crear ruta pública `POST /api/webhook/telegram` para recibir mensajes entrantes.
+- [ ] Registrar webhook en Telegram mediante `setWebhook` (comando Artisan o script).
+- [ ] Vincular `chat_id` de Telegram con el cliente (flujo de vinculación o asignación manual).
+- [ ] Crear tests con payloads de ejemplo de Telegram.
 
 ## Fase 6 - Recordatorios
 
@@ -118,7 +136,7 @@ Regla central del MVP: la IA no confirma pedidos automaticamente; todo pedido ge
 - [ ] Completar listado de pedidos con filtros.
 - [ ] Completar historial de mensajes.
 - [ ] Completar configuracion de recordatorios.
-- [ ] Completar configuracion basica de WhatsApp e IA.
+- [ ] Completar configuracion basica de mensajeria (Telegram/WhatsApp) e IA.
 
 ## Fase 9 - Seguridad, Logs Y QA
 

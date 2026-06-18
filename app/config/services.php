@@ -40,7 +40,14 @@ return [
         'business_account_id' => env('WHATSAPP_BUSINESS_ACCOUNT_ID'),
         'access_token' => env('WHATSAPP_ACCESS_TOKEN'),
         'verify_token' => env('WHATSAPP_VERIFY_TOKEN'),
+        'app_secret' => env('WHATSAPP_APP_SECRET'),
         'api_version' => env('WHATSAPP_API_VERSION', 'v20.0'),
+        'api_base_url' => 'https://graph.facebook.com',
+        'templates' => [
+            'first_reminder' => env('WHATSAPP_TEMPLATE_FIRST_REMINDER', 'first_reminder'),
+            'second_reminder' => env('WHATSAPP_TEMPLATE_SECOND_REMINDER', 'second_reminder'),
+        ],
+        'template_language' => env('WHATSAPP_TEMPLATE_LANGUAGE', 'es_ES'),
     ],
 
     'ai' => [

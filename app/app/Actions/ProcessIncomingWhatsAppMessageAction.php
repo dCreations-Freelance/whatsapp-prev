@@ -4,19 +4,63 @@ namespace App\Actions;
 
 use App\Models\Client;
 use App\Models\WhatsAppMessage;
+use App\Support\PhoneNumber;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\Log;
 
 class ProcessIncomingWhatsAppMessageAction
 {
-    public function execute(Client $client, string $body, ?string $whatsappMessageId = null): WhatsAppMessage
+    /**
+     * @param  array{from: string, id: string, type: string, body: string, timestamp: ?CarbonImmutable, profile_name: mixed, raw: mixed}  $message
+     */
+    public function execute(array $message): WhatsAppMessage
     {
-        return WhatsAppMessage::create([
-            'client_id' => $client->id,
+        $client = $this->findClientByPhone($message['from'] ?? null);
+
+        if ($client === null) {
+            Log::warning('WhatsApp: mensaje recibido de telefono no registrado.', [
+                'from' => $message['from'] ?? null,
+                'whatsapp_message_id' => $message['id'] ?? null,
+            ]);
+        }
+
+        $record = WhatsAppMessage::create([
+            'client_id' => $client?->id,
             'direction' => 'incoming',
-            'whatsapp_message_id' => $whatsappMessageId,
-            'message_type' => 'text',
-            'body' => $body,
+            'whatsapp_message_id' => $message['id'] ?? null,
+            'message_type' => $message['type'] ?? 'text',
+            'body' => $message['body'] ?? null,
             'status' => 'received',
-            'received_at' => now(),
+            'received_at' => $message['timestamp'] ?? now(),
         ]);
+
+        if ($client !== null) {
+            $client->forceFill(['last_contacted_at' => $message['timestamp'] ?? now()])->save();
+        }
+
+        return $record;
+    }
+
+    private function findClientByPhone(?string $phone): ?Client
+    {
+        if ($phone === null || trim($phone) === '') {
+            return null;
+        }
+
+        $candidate = PhoneNumber::normalize($phone);
+
+        if ($candidate === null) {
+            return null;
+        }
+
+        $clients = Client::query()->get(['id', 'phone']);
+
+        foreach ($clients as $client) {
+            if (PhoneNumber::matches($candidate, $client->phone)) {
+                return $client;
+            }
+        }
+
+        return null;
     }
 }

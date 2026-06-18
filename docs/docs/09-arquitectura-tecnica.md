@@ -37,6 +37,15 @@ Servicio encargado de:
 - procesar estados;
 - registrar errores.
 
+Pieza: `App\Services\WhatsApp\WhatsAppService`.
+
+Apoyado por:
+
+- `App\Services\WhatsApp\WhatsAppStatusNormalizer` — catálogo único de estados y mensajes de error.
+- `App\Actions\ProcessWhatsAppStatusUpdateAction` — aplica los updates a `whatsapp_messages`.
+- `App\Actions\ProcessIncomingWhatsAppMessageAction` — identifica al cliente por teléfono y guarda el mensaje.
+- `App\Http\Controllers\Webhooks\WhatsAppWebhookController` — endpoints `GET/POST /webhooks/whatsapp` con verificación por `WHATSAPP_VERIFY_TOKEN` y validación de firma HMAC-SHA256 con `WHATSAPP_APP_SECRET`.
+
 ### AIOrderInterpreterService
 
 Servicio encargado de:
@@ -60,10 +69,12 @@ Proceso programado encargado de:
 Controlador encargado de:
 
 - recibir eventos de WhatsApp;
-- validar webhook;
+- validar webhook (token + firma HMAC-SHA256);
 - guardar mensajes;
 - lanzar interpretación IA;
 - crear pedido pendiente.
+
+Implementado en `App\Http\Controllers\Webhooks\WhatsAppWebhookController`. Rutas registradas en `routes/webhooks.php` y excluidas de CSRF en `bootstrap/app.php`.
 
 ## Principios técnicos
 
@@ -81,14 +92,19 @@ app/
   Actions/
     SendDailyRemindersAction.php
     ProcessIncomingWhatsAppMessageAction.php
+    ProcessWhatsAppStatusUpdateAction.php
     CreateOrderFromAIInterpretationAction.php
+    ReviewOrderAction.php
   Services/
     WhatsApp/
       WhatsAppService.php
       WhatsAppWebhookParser.php
+      WhatsAppStatusNormalizer.php
     AI/
       AIOrderInterpreterService.php
       AIJsonValidator.php
+  Support/
+    PhoneNumber.php
   Models/
     Client.php
     Order.php
@@ -100,4 +116,7 @@ app/
     Controllers/
       Admin/
       Webhooks/
+        WhatsAppWebhookController.php
+  routes/
+    webhooks.php
 ```
