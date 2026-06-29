@@ -1,0 +1,41 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permission": {
+    "external_directory": "deny",
+    "webfetch": "ask"
+  },
+  "agent": {
+    "laravel-architect": {
+      "mode": "subagent",
+      "prompt": "{file:./.opencode/agents/laravel-architect.md}"
+    },
+    "backend-feature-agent": {
+      "mode": "subagent",
+      "prompt": "{file:./.opencode/agents/backend-feature-agent.md}"
+    },
+    "frontend-panel-agent": {
+      "mode": "subagent",
+      "prompt": "{file:./.opencode/agents/frontend-panel-agent.md}"
+    },
+    "database-agent": {
+      "mode": "subagent",
+      "prompt": "{file:./.opencode/agents/database-agent.md}"
+    },
+    "whatsapp-integration-agent": {
+      "mode": "subagent",
+      "prompt": "{file:./.opencode/agents/whatsapp-integration-agent.md}"
+    },
+    "ai-order-agent": {
+      "mode": "subagent",
+      "prompt": "{file:./.opencode/agents/ai-order-agent.md}"
+    },
+    "qa-review-agent": {
+      "mode": "subagent",
+      "prompt": "{file:./.opencode/agents/qa-review-agent.md}"
+    },
+    "docs-agent": {
+      "mode": "subagent",
+      "prompt": "{file:./.opencode/agents/docs-agent.md}"
+    }
+  }
+}
