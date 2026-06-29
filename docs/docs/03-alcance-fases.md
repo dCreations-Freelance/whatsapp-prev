@@ -30,13 +30,15 @@
 
 ## Fase 3 - Recordatorios
 
-- Crear comando programado diario.
-- Buscar clientes con visita/pedido ese día.
-- Enviar primer recordatorio.
-- Registrar envío.
-- Detectar clientes sin respuesta.
-- Enviar segundo recordatorio.
-- Marcar como no respondido si no hay respuesta posterior.
+- Crear comando programado diario. ✅
+- Buscar clientes con visita/pedido ese día. ✅
+- Enviar primer recordatorio. ✅
+- Registrar envío. ✅
+- Detectar clientes sin respuesta. ✅
+- Enviar segundo recordatorio. ✅
+- Marcar como no respondido si no hay respuesta posterior. ✅
+
+Detalle en `06-mensajeria.md` (seccion "Recordatorios automaticos").
 
 ## Fase 4 - IA
 

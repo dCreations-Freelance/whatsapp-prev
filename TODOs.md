@@ -109,14 +109,14 @@ Regla central del MVP: la IA no confirma pedidos automaticamente; todo pedido ge
 
 ## Fase 6 - Recordatorios
 
-- [ ] Crear comando programado diario.
-- [ ] Buscar clientes activos con visita/pedido ese dia.
-- [ ] Excluir clientes sin consentimiento aprobado.
-- [ ] Enviar primer recordatorio.
-- [ ] Detectar clientes sin respuesta.
-- [ ] Enviar segundo recordatorio.
-- [ ] Marcar no respondido si sigue sin respuesta.
-- [ ] Configurar Laravel Scheduler en Docker/cron.
+- [x] Crear comando programado diario.
+- [x] Buscar clientes activos con visita/pedido ese dia.
+- [x] Excluir clientes sin consentimiento aprobado.
+- [x] Enviar primer recordatorio.
+- [x] Detectar clientes sin respuesta.
+- [x] Enviar segundo recordatorio.
+- [x] Marcar no respondido si sigue sin respuesta.
+- [x] Configurar Laravel Scheduler en Docker/cron.
 
 ## Fase 7 - IA
 

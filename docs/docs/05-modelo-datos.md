@@ -125,17 +125,36 @@ Campos:
 - id
 - client_id
 - reminder_type
+- provider
 - status
 - provider_message_id
+- message_id (FK a `messages.id`, nullable)
 - scheduled_for
 - sent_at
+- responded_at
 - created_at
 - updated_at
 
-Tipos sugeridos:
+Tipos:
 
 - first_reminder
 - second_reminder
+
+Estados del ciclo de vida:
+
+- `pending` — registro creado por el scheduler a la espera del envio.
+- `sent` — el proveedor acepto el mensaje y devolvio su ID.
+- `failed` — error de envio o falta de `chat_id`; ver `message_id` enlazado para el detalle.
+- `cancelled` — bloqueo por falta de consentimiento o cliente inactivo.
+- `responded` — el cliente respondio al recordatorio (o a otro mensaje posterior); `responded_at` queda fijado.
+- `no_response` — el `first_reminder` no obtuvo respuesta y dio paso a un `second_reminder`.
+
+Proveedores validos en `reminder_logs.provider`: `whatsapp`, `telegram`.
+
+Indices relevantes:
+
+- `(client_id, reminder_type, scheduled_for)` para localizar rapidamente "ya se envio este reminder hoy" e idempotencia.
+- `responded_at` para acelerar consultas de "sin respuesta".
 
 ## offers
 

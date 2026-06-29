@@ -77,7 +77,17 @@ Proceso programado encargado de:
 - buscar clientes con pedido ese día;
 - enviar primer recordatorio;
 - detectar no respuestas;
-- enviar segundo recordatorio.
+- enviar segundo recordatorio;
+- marcar como `no_response` los recordatorios sin respuesta.
+
+Implementado por:
+
+- `App\Actions\ProcessRemindersAction` — orquesta las dos etapas (`first` y `second`) sobre `MessagingService`. Persiste cada envio en `reminder_logs` y devuelve un `ProcessRemindersResult` con contadores.
+- `App\Actions\MarkReminderResponsesAction` — marca como `responded` los `ReminderLog` pendientes o enviados del cliente cuando llega un mensaje entrante.
+- `App\Observers\MessageObserver` — al guardar un `Message` con `direction=incoming`, dispara `MarkReminderResponsesAction` con el `received_at`.
+- `App\Console\Commands\SendRemindersCommand` — expone `php artisan preventa:reminders [--day=] [--stage=first|second] [--dry-run] [--force]`.
+- `routes/console.php` — registra dos tareas `Schedule::command('preventa:reminders --stage=...')` con `dailyAt`, `withoutOverlapping(30)` y zona horaria `APP_TIMEZONE`.
+- `docker-compose.yml` — servicio `preventa_scheduler` que ejecuta `php artisan schedule:work` en bucle.
 
 ### WebhookController
 
@@ -107,7 +117,9 @@ app/
   Contracts/
     MessagingService.php
   Actions/
-    SendDailyRemindersAction.php
+    ProcessRemindersAction.php
+    ProcessRemindersResult.php
+    MarkReminderResponsesAction.php
     ProcessIncomingWhatsAppMessageAction.php
     ProcessIncomingTelegramMessageAction.php
     ProcessWhatsAppStatusUpdateAction.php
@@ -129,10 +141,14 @@ app/
       AIJsonValidator.php
   Support/
     PhoneNumber.php
+    ReminderStatus.php
   Console/
     Commands/
       MakeUserCommand.php
       MessagingRegisterWebhookCommand.php
+      SendRemindersCommand.php
+  Observers/
+    MessageObserver.php
   Models/
     Client.php
     Order.php

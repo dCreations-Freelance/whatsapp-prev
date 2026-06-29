@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Contracts\MessagingService;
+use App\Models\Message;
+use App\Observers\MessageObserver;
 use App\Services\Telegram\TelegramService;
 use App\Services\WhatsApp\WhatsAppService;
 use Illuminate\Support\ServiceProvider;
@@ -29,6 +31,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        Message::observe(MessageObserver::class);
     }
 }

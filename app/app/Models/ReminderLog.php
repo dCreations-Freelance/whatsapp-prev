@@ -13,10 +13,13 @@ class ReminderLog extends Model
     protected $fillable = [
         'client_id',
         'reminder_type',
+        'provider',
         'status',
         'provider_message_id',
+        'message_id',
         'scheduled_for',
         'sent_at',
+        'responded_at',
     ];
 
     protected function casts(): array
@@ -24,11 +27,17 @@ class ReminderLog extends Model
         return [
             'scheduled_for' => 'datetime',
             'sent_at' => 'datetime',
+            'responded_at' => 'datetime',
         ];
     }
 
     public function client(): BelongsTo
     {
         return $this->belongsTo(Client::class);
+    }
+
+    public function message(): BelongsTo
+    {
+        return $this->belongsTo(Message::class);
     }
 }

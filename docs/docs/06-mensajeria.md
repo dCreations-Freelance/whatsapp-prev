@@ -127,7 +127,61 @@ WHATSAPP_TEMPLATE_LANGUAGE=es_ES
 TELEGRAM_BOT_TOKEN=
 TELEGRAM_WEBHOOK_SECRET=
 TELEGRAM_PARSE_MODE=
+
+# Recordatorios
+APP_TIMEZONE=Europe/Madrid
+REMINDERS_FIRST_HOUR=09:00
+REMINDERS_SECOND_HOUR=14:00
+REMINDERS_GAP_HOURS=4
 ```
+
+## Recordatorios automaticos
+
+El sistema envia recordatorios periodicos a los clientes recurrentes siguiendo estas reglas:
+
+### Flujo
+
+1. El `scheduler` (servicio `preventa_scheduler` en Docker) ejecuta `php artisan schedule:work` en bucle. Cada minuto consulta las tareas programadas.
+2. A la hora indicada en `REMINDERS_FIRST_HOUR` se lanza `preventa:reminders --stage=first`. Este comando:
+   - Selecciona clientes con `is_active=true`, `consent_status=approved` y `visit_day` igual al dia actual.
+   - Por cada cliente crea un `ReminderLog` (`status=pending`, `reminder_type=first_reminder`).
+   - Llama a `MessagingService::sendFirstReminder($client)` y mapea el `Message` resultante al estado final del log (`sent`, `failed`, `cancelled`, `pending`).
+3. A la hora indicada en `REMINDERS_SECOND_HOUR` se lanza `preventa:reminders --stage=second`. Este comando:
+   - Busca `ReminderLog` con `reminder_type=first_reminder`, `status=sent`, `responded_at IS NULL` y `sent_at <= now() - REMINDERS_GAP_HOURS horas`.
+   - Marca el `first_reminder` como `no_response` y crea un `ReminderLog` con `reminder_type=second_reminder`.
+   - Envia el segundo recordatorio y actualiza el log con el resultado.
+4. Cuando el cliente responde por WhatsApp o Telegram, `MessageObserver` dispara `MarkReminderResponsesAction`, que marca todos los `ReminderLog` pendientes o enviados del cliente como `responded`, fijando `responded_at`.
+
+### Idempotencia
+
+- El comando no reenvia si ya existe un `ReminderLog` del mismo `reminder_type` para el cliente en el dia actual (se cuenta como `skipped`).
+- Se puede forzar el reenvio con `--force`.
+- Se puede simular sin enviar ni persistir con `--dry-run`.
+
+### Ejecucion manual
+
+```bash
+# Ver candidatos del lunes sin enviar
+php artisan preventa:reminders --day=monday --stage=first --dry-run
+
+# Forzar segundo recordatorio
+php artisan preventa:reminders --stage=second --force
+
+# Listar tareas programadas
+php artisan schedule:list
+```
+
+### Scheduler en Docker
+
+El servicio `preventa_scheduler` definido en `docker-compose.yml` ejecuta `php artisan schedule:work`. Para entornos de produccion se sustituye por un cron real:
+
+```cron
+* * * * * cd /var/www/html && php artisan schedule:run >> /dev/null 2>&1
+```
+
+### Logs esperados
+
+Cada pasada genera una linea de informacion con el resumen (enviados, fallidos, omitidos, marcados como `no_response`) y errores individuales por cada fallo de envio del proveedor.
 
 ## Webhook en local
 

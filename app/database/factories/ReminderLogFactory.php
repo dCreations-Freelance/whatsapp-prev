@@ -15,10 +15,13 @@ class ReminderLogFactory extends Factory
         return [
             'client_id' => Client::factory(),
             'reminder_type' => 'first_reminder',
+            'provider' => 'whatsapp',
             'status' => 'pending',
             'provider_message_id' => null,
+            'message_id' => null,
             'scheduled_for' => now(),
             'sent_at' => null,
+            'responded_at' => null,
         ];
     }
 
@@ -49,6 +52,30 @@ class ReminderLogFactory extends Factory
         return $this->state(fn () => [
             'status' => 'failed',
             'sent_at' => null,
+        ]);
+    }
+
+    public function responded(): static
+    {
+        return $this->state(fn () => [
+            'status' => 'responded',
+            'responded_at' => now(),
+            'sent_at' => now()->subMinutes(5),
+        ]);
+    }
+
+    public function noResponse(): static
+    {
+        return $this->state(fn () => [
+            'status' => 'no_response',
+            'sent_at' => now()->subHours(5),
+        ]);
+    }
+
+    public function forProvider(string $provider): static
+    {
+        return $this->state(fn () => [
+            'provider' => $provider,
         ]);
     }
 }
