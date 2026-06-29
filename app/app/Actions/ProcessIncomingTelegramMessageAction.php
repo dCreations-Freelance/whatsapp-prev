@@ -10,6 +10,10 @@ use Illuminate\Support\Facades\Log;
 
 class ProcessIncomingTelegramMessageAction
 {
+    public function __construct(
+        private readonly InterpretIncomingMessageAction $interpret,
+    ) {}
+
     /**
      * @param  array{from: string, chat_id: string, id: string, type: string, body: string, timestamp: ?CarbonImmutable, profile_name: mixed, raw: mixed}  $message
      */
@@ -37,6 +41,16 @@ class ProcessIncomingTelegramMessageAction
 
         if ($client !== null) {
             $client->forceFill(['last_contacted_at' => $message['timestamp'] ?? now()])->save();
+
+            try {
+                $this->interpret->execute($client, $record);
+            } catch (\Throwable $exception) {
+                Log::error('Telegram: error al interpretar mensaje entrante con IA.', [
+                    'client_id' => $client->id,
+                    'message_id' => $record->id,
+                    'error' => $exception->getMessage(),
+                ]);
+            }
         }
 
         return $record;

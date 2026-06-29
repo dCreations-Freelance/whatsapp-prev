@@ -42,12 +42,14 @@ Detalle en `06-mensajeria.md` (seccion "Recordatorios automaticos").
 
 ## Fase 4 - IA
 
-- Crear AIOrderInterpreterService.
-- Diseñar prompt de interpretación.
-- Enviar contexto del cliente a la IA.
-- Validar salida JSON.
-- Guardar interpretación bruta y normalizada.
-- Crear pedido pendiente de revisión.
+- Crear AIOrderInterpreterService. ✅
+- Diseñar prompt de interpretación. ✅
+- Enviar contexto del cliente a la IA. ✅
+- Validar salida JSON. ✅
+- Guardar interpretación bruta y normalizada. ✅
+- Crear pedido pendiente de revisión. ✅
+
+Detalle en `07-ia-pedidos.md` (incluye integracion con OpenCode Go, esquema JSON y manejo de errores).
 
 ## Fase 5 - Revisión humana
 

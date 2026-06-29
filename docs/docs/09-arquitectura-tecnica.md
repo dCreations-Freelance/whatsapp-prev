@@ -70,6 +70,20 @@ Servicio encargado de:
 - validar JSON;
 - devolver interpretación estructurada.
 
+Implementado por:
+
+- `App\Services\AI\Contracts\AiClient` — contrato agnóstico del proveedor.
+- `App\Services\AI\OpenAiCompatibleClient` — implementación por defecto que habla contra cualquier endpoint `/v1/chat/completions` (OpenCode Go por defecto, compatible con OpenAI/Together/Groq/OpenRouter).
+- `App\Services\AI\Prompts\OrderInterpretationPrompt` — genera `system` + `user` con el contexto del cliente.
+- `App\Services\AI\AIJsonValidator` — valida y normaliza el JSON de salida (enum de intents, tipos, confianza 0-1, estructura de `interpreted_order`).
+- `App\Services\AI\AIOrderInterpreterService` — orquesta cliente + prompt + validador, con fallback a `unclear` + `needs_human_review=true` ante cualquier error.
+- `App\Services\AI\AiContext` y `App\Services\AI\AiResponse` — DTOs inmutables.
+- `App\Actions\InterpretIncomingMessageAction` — carga historial, llama al intérprete, persiste `AIInterpretation` y crea `Order` si la intención es relevante.
+- `App\Actions\ProcessIncomingWhatsAppMessageAction` y `App\Actions\ProcessIncomingTelegramMessageAction` — invocan la acción anterior dentro de try/catch tras guardar el `Message`.
+- `App\Providers\AppServiceProvider` — bindea `AiClient` a `OpenAiCompatibleClient`.
+
+Proveedor por defecto: OpenCode Go (`AI_BASE_URL=https://opencode.ai/zen/go/v1`, `AI_MODEL=deepseek-v4-flash`). Se puede cambiar solo tocando `.env`.
+
 ### ReminderScheduler
 
 Proceso programado encargado de:
@@ -122,6 +136,7 @@ app/
     MarkReminderResponsesAction.php
     ProcessIncomingWhatsAppMessageAction.php
     ProcessIncomingTelegramMessageAction.php
+    InterpretIncomingMessageAction.php
     ProcessWhatsAppStatusUpdateAction.php
     CreateOrderFromAIInterpretationAction.php
     ReviewOrderAction.php
@@ -139,6 +154,13 @@ app/
     AI/
       AIOrderInterpreterService.php
       AIJsonValidator.php
+      AiContext.php
+      AiResponse.php
+      OpenAiCompatibleClient.php
+      Contracts/
+        AiClient.php
+      Prompts/
+        OrderInterpretationPrompt.php
   Support/
     PhoneNumber.php
     ReminderStatus.php

@@ -18,6 +18,7 @@ class AIInterpretation extends Model
         'input_context',
         'input_text',
         'output_json',
+        'raw_response',
         'intent',
         'confidence',
         'needs_human_review',
@@ -29,6 +30,7 @@ class AIInterpretation extends Model
         return [
             'input_context' => 'array',
             'output_json' => 'array',
+            'raw_response' => 'array',
             'confidence' => 'decimal:3',
             'needs_human_review' => 'boolean',
             'warnings' => 'array',

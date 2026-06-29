@@ -62,10 +62,16 @@ return [
     ],
 
     'ai' => [
-        'provider' => env('AI_PROVIDER', 'openai'),
-        'model' => env('AI_MODEL', 'gpt-4o-mini'),
+        'provider' => env('AI_PROVIDER', 'opencode-go'),
+        'base_url' => env('AI_BASE_URL', 'https://opencode.ai/zen/go/v1'),
+        'model' => env('AI_MODEL', 'deepseek-v4-flash'),
         'api_key' => env('AI_API_KEY'),
         'confidence_threshold' => (float) env('AI_CONFIDENCE_THRESHOLD', 0.75),
+        'timeout' => (int) env('AI_TIMEOUT', 15),
+        'temperature' => (float) env('AI_TEMPERATURE', 0.2),
+        'max_output_tokens' => (int) env('AI_MAX_OUTPUT_TOKENS', 500),
+        'history_size' => (int) env('AI_HISTORY_SIZE', 5),
+        'use_response_format' => filter_var(env('AI_USE_RESPONSE_FORMAT', true), FILTER_VALIDATE_BOOLEAN),
     ],
 
 ];

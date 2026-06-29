@@ -26,6 +26,7 @@ class CreateOrderFromAIInterpretationAction
             'input_context' => $interpretation['input_context'] ?? null,
             'input_text' => $originalMessage,
             'output_json' => $interpretation,
+            'raw_response' => $interpretation['raw_response'] ?? null,
             'intent' => $interpretation['intent'] ?? 'unclear',
             'confidence' => $interpretation['confidence'] ?? null,
             'needs_human_review' => $interpretation['needs_human_review'] ?? true,

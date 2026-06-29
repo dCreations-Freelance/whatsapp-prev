@@ -120,14 +120,14 @@ Regla central del MVP: la IA no confirma pedidos automaticamente; todo pedido ge
 
 ## Fase 7 - IA
 
-- [ ] Configurar proveedor IA real.
-- [ ] Crear prompt base de interpretacion.
-- [ ] Enviar contexto del cliente a IA.
-- [ ] Validar salida JSON.
-- [ ] Detectar confirmacion, modificacion, cancelacion, pregunta, ambiguedad e irrelevancia.
-- [ ] Guardar interpretacion bruta y normalizada.
-- [ ] Crear pedido pendiente de revision humana.
-- [ ] Crear tests de interpretacion.
+- [x] Configurar proveedor IA real.
+- [x] Crear prompt base de interpretacion.
+- [x] Enviar contexto del cliente a IA.
+- [x] Validar salida JSON.
+- [x] Detectar confirmacion, modificacion, cancelacion, pregunta, ambiguedad e irrelevancia.
+- [x] Guardar interpretacion bruta y normalizada.
+- [x] Crear pedido pendiente de revision humana.
+- [x] Crear tests de interpretacion.
 
 ## Fase 8 - Panel Interno
 
