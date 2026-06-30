@@ -33,10 +33,10 @@
                         ['route' => 'orders.index', 'label' => 'Pedidos'],
                         ['route' => 'messages.index', 'label' => 'Mensajes'],
                         ['route' => 'import.index', 'label' => 'Importar'],
-                        ['route' => 'settings.index', 'label' => 'Configuracion'],
                     ];
 
                     if (auth()->user()->role === 'admin') {
+                        $items[] = ['route' => 'settings.index', 'label' => 'Configuracion'];
                         $items[] = ['route' => 'users.index', 'label' => 'Usuarios'];
                         $items[] = ['route' => 'logs.index', 'label' => 'Logs'];
                     }
@@ -63,10 +63,17 @@
 
         <div class="min-w-0">
             <header class="flex h-16 items-center justify-between border-b border-slate-200 bg-white px-6">
-                <div
-                    class="w-full max-w-md rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-500">
-                    Buscar cliente, pedido o telefono...
-                </div>
+                <form method="GET" action="{{ route('search.index') }}" class="w-full max-w-md">
+                    <label for="global-search" class="sr-only">Buscar</label>
+                    <input
+                        type="search"
+                        name="q"
+                        id="global-search"
+                        value="{{ request('q') }}"
+                        placeholder="Buscar cliente, pedido o telefono..."
+                        class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 focus:border-indigo-500 focus:bg-white focus:ring-indigo-500"
+                    >
+                </form>
 
                 <div class="ml-6 flex items-center gap-4 text-sm">
                     <span class="font-medium text-slate-700">{{ auth()->user()->name }}</span>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StoreClientRequest;
 use App\Http\Requests\UpdateClientRequest;
 use App\Models\Client;
+use App\Support\Days;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -17,6 +18,8 @@ class ClientController extends Controller
         $visitDay = $request->input('visit_day');
         $consentStatus = $request->input('consent_status');
         $activeFilter = $request->input('is_active');
+        $missingChatId = $request->boolean('missing_chat_id');
+        $sort = $request->input('sort', 'name');
 
         $clients = Client::query()
             ->when($search, fn ($q, $v) => $q->where(function ($q) use ($v) {
@@ -26,34 +29,26 @@ class ClientController extends Controller
             ->when($visitDay, fn ($q, $v) => $q->where('visit_day', $v))
             ->when($consentStatus, fn ($q, $v) => $q->where('consent_status', $v))
             ->when($activeFilter !== null, fn ($q) => $q->where('is_active', $activeFilter === '1'))
-            ->orderBy('name')
+            ->when($missingChatId, fn ($q) => $q->whereNull('provider_chat_id'))
+            ->when($sort === 'last_contact', fn ($q) => $q->orderByRaw('last_contacted_at IS NULL, last_contacted_at DESC'))
+            ->when($sort === 'recent', fn ($q) => $q->orderByDesc('created_at'))
+            ->when($sort === 'name', fn ($q) => $q->orderBy('name'))
             ->paginate(20)
             ->withQueryString();
 
-        $days = [
-            'monday' => 'Lunes',
-            'tuesday' => 'Martes',
-            'wednesday' => 'Miercoles',
-            'thursday' => 'Jueves',
-            'friday' => 'Viernes',
-            'saturday' => 'Sabado',
-            'sunday' => 'Domingo',
+        $days = Days::map();
+        $sortOptions = [
+            'name' => 'Nombre',
+            'last_contact' => 'Ultimo contacto',
+            'recent' => 'Mas recientes',
         ];
 
-        return view('admin.clients.index', compact('clients', 'days'));
+        return view('admin.clients.index', compact('clients', 'days', 'sortOptions'));
     }
 
     public function create(): View
     {
-        $days = [
-            'monday' => 'Lunes',
-            'tuesday' => 'Martes',
-            'wednesday' => 'Miercoles',
-            'thursday' => 'Jueves',
-            'friday' => 'Viernes',
-            'saturday' => 'Sabado',
-            'sunday' => 'Domingo',
-        ];
+        $days = Days::map();
 
         return view('admin.clients.create', compact('days'));
     }
@@ -70,15 +65,7 @@ class ClientController extends Controller
     {
         $client->load(['orders' => fn ($q) => $q->latest()->limit(20), 'messages' => fn ($q) => $q->latest()->limit(20)]);
 
-        $days = [
-            'monday' => 'Lunes',
-            'tuesday' => 'Martes',
-            'wednesday' => 'Miercoles',
-            'thursday' => 'Jueves',
-            'friday' => 'Viernes',
-            'saturday' => 'Sabado',
-            'sunday' => 'Domingo',
-        ];
+        $days = Days::map();
 
         $consentLabels = [
             'pending' => 'Pendiente',
@@ -99,15 +86,7 @@ class ClientController extends Controller
 
     public function edit(Client $client): View
     {
-        $days = [
-            'monday' => 'Lunes',
-            'tuesday' => 'Martes',
-            'wednesday' => 'Miercoles',
-            'thursday' => 'Jueves',
-            'friday' => 'Viernes',
-            'saturday' => 'Sabado',
-            'sunday' => 'Domingo',
-        ];
+        $days = Days::map();
 
         return view('admin.clients.edit', compact('client', 'days'));
     }

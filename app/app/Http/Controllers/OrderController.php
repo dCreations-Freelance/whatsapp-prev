@@ -4,7 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Actions\ReviewOrderAction;
 use App\Http\Requests\UpdateOrderReviewRequest;
+use App\Models\Client;
 use App\Models\Order;
+use App\Models\User;
+use App\Support\Days;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -15,9 +18,14 @@ class OrderController extends Controller
     {
         $status = $request->input('status', 'pending_review');
         $search = $request->input('search');
+        $dateFrom = $request->input('date_from');
+        $dateTo = $request->input('date_to');
+        $clientId = $request->input('client_id');
+        $reviewedBy = $request->input('reviewed_by');
+        $source = $request->input('source');
 
         $orders = Order::query()
-            ->with(['client', 'aiInterpretations' => fn ($query) => $query->latest()])
+            ->with(['client', 'reviewer', 'aiInterpretations' => fn ($query) => $query->latest()])
             ->when($status !== 'all', fn ($query) => $query->where('status', $status))
             ->when($search, function ($query, string $search) {
                 $query->where(function ($query) use ($search) {
@@ -29,13 +37,34 @@ class OrderController extends Controller
                         });
                 });
             })
+            ->when($dateFrom, fn ($query, $v) => $query->whereDate('created_at', '>=', $v))
+            ->when($dateTo, fn ($query, $v) => $query->whereDate('created_at', '<=', $v))
+            ->when($clientId, fn ($query, $v) => $query->where('client_id', $v))
+            ->when($reviewedBy, fn ($query, $v) => $query->where('reviewed_by', $v))
+            ->when($source, fn ($query, $v) => $query->where('source', $v))
             ->latest()
             ->paginate(20)
             ->withQueryString();
 
         $statusLabels = $this->statusLabels();
+        $sourceLabels = [
+            'whatsapp' => 'WhatsApp',
+            'telegram' => 'Telegram',
+            'manual' => 'Manual',
+        ];
+        $clients = Client::query()->orderBy('name')->get(['id', 'name']);
+        $reviewers = User::query()
+            ->whereHas('reviewedOrders')
+            ->orderBy('name')
+            ->get(['id', 'name']);
 
-        return view('admin.orders.index', compact('orders', 'statusLabels'));
+        return view('admin.orders.index', compact(
+            'orders',
+            'statusLabels',
+            'sourceLabels',
+            'clients',
+            'reviewers'
+        ));
     }
 
     public function show(Order $order): View
@@ -46,15 +75,7 @@ class OrderController extends Controller
             'aiInterpretations' => fn ($query) => $query->latest(),
         ]);
 
-        $days = [
-            'monday' => 'Lunes',
-            'tuesday' => 'Martes',
-            'wednesday' => 'Miercoles',
-            'thursday' => 'Jueves',
-            'friday' => 'Viernes',
-            'saturday' => 'Sabado',
-            'sunday' => 'Domingo',
-        ];
+        $days = Days::map();
         $statusLabels = $this->statusLabels();
         $suggestedFinalOrder = $this->suggestedFinalOrder($order);
 

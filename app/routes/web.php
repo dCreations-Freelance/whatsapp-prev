@@ -1,10 +1,14 @@
 <?php
 
 use App\Http\Controllers\ClientController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ImportController;
 use App\Http\Controllers\LogViewerController;
+use App\Http\Controllers\MessageController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SearchController;
+use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -14,9 +18,7 @@ Route::get('/', function () {
         : redirect()->route('login');
 });
 
-Route::get('/panel', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+Route::get('/panel', [DashboardController::class, 'index'])->middleware(['auth', 'verified'])->name('dashboard');
 
 Route::middleware('auth')->group(function () {
     Route::get('/clientes', [ClientController::class, 'index'])->name('clients.index');
@@ -39,8 +41,9 @@ Route::middleware('auth')->group(function () {
     Route::patch('/pedidos/{order}/aprobar', [OrderController::class, 'approve'])->name('orders.approve');
     Route::patch('/pedidos/{order}/marcar-dudoso', [OrderController::class, 'markDoubtful'])->name('orders.mark-doubtful');
     Route::patch('/pedidos/{order}/descartar', [OrderController::class, 'discard'])->name('orders.discard');
-    Route::view('/mensajes', 'admin.messages')->name('messages.index');
-    Route::view('/configuracion', 'admin.settings')->name('settings.index');
+    Route::get('/mensajes', [MessageController::class, 'index'])->name('messages.index');
+
+    Route::get('/buscar', [SearchController::class, 'index'])->name('search.index');
 
     Route::get('/registros', [LogViewerController::class, 'index'])->name('logs.index');
 
@@ -51,6 +54,11 @@ Route::middleware('auth')->group(function () {
     Route::patch('/usuarios/{user}', [UserController::class, 'update'])->name('users.update');
     Route::delete('/usuarios/{user}', [UserController::class, 'destroy'])->name('users.destroy');
     Route::patch('/usuarios/{user}/alternar-activo', [UserController::class, 'toggleActive'])->name('users.toggle-active');
+
+    Route::get('/configuracion', [SettingsController::class, 'index'])->name('settings.index');
+    Route::patch('/configuracion/recordatorios', [SettingsController::class, 'updateReminders'])->name('settings.reminders.update');
+    Route::patch('/configuracion/mensajeria', [SettingsController::class, 'updateMessaging'])->name('settings.messaging.update');
+    Route::patch('/configuracion/ia', [SettingsController::class, 'updateAI'])->name('settings.ai.update');
 
     Route::get('/perfil', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/perfil', [ProfileController::class, 'update'])->name('profile.update');

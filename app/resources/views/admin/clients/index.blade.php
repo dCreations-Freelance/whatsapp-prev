@@ -48,9 +48,22 @@
                         <option value="0" @selected(request('is_active') === '0')>Inactivo</option>
                     </select>
                 </div>
+                <div>
+                    <label for="sort" class="block text-xs font-medium text-slate-500">Ordenar por</label>
+                    <select name="sort" id="sort" class="mt-1 block rounded-lg border border-slate-200 px-3 py-1.5 text-sm shadow-sm focus:border-indigo-500 focus:ring-indigo-500">
+                        @foreach ($sortOptions as $key => $label)
+                            <option value="{{ $key }}" @selected(request('sort', 'name') === $key)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <label class="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-1.5 text-sm text-slate-700">
+                    <input type="hidden" name="missing_chat_id" value="0">
+                    <input type="checkbox" name="missing_chat_id" value="1" @checked(request('missing_chat_id')) class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                    Sin chat_id
+                </label>
                 <div class="flex gap-2">
                     <button type="submit" class="rounded-lg bg-slate-950 px-4 py-1.5 text-sm font-medium text-white hover:bg-slate-800">Filtrar</button>
-                    @if (request()->anyFilled(['search', 'visit_day', 'consent_status', 'is_active']))
+                    @if (request()->anyFilled(['search', 'visit_day', 'consent_status', 'is_active', 'sort', 'missing_chat_id']))
                         <a href="{{ route('clients.index') }}" class="rounded-lg border border-slate-200 px-4 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-50">Limpiar</a>
                     @endif
                 </div>
@@ -67,6 +80,7 @@
                             <th class="px-5 py-4">Dia visita</th>
                             <th class="px-5 py-4">Consentimiento</th>
                             <th class="px-5 py-4">Estado</th>
+                            <th class="px-5 py-4">Ultimo contacto</th>
                             <th class="px-5 py-4 text-right">Acciones</th>
                         </tr>
                     </thead>
@@ -101,6 +115,9 @@
                                         </span>
                                     @endif
                                 </td>
+                                <td class="px-5 py-4 text-slate-600">
+                                    {{ $client->last_contacted_at?->format('d/m/Y H:i') ?? '—' }}
+                                </td>
                                 <td class="px-5 py-4 text-right">
                                     <div class="flex items-center justify-end gap-3">
                                         <a href="{{ route('clients.show', $client) }}" class="text-sm font-medium text-indigo-600 hover:text-indigo-500">Ver</a>
@@ -125,7 +142,7 @@
             </div>
         @else
             <div class="p-8 text-center text-sm text-slate-500">
-                @if (request()->anyFilled(['search', 'visit_day', 'consent_status', 'is_active']))
+                @if (request()->anyFilled(['search', 'visit_day', 'consent_status', 'is_active', 'missing_chat_id']))
                     No se encontraron clientes con los filtros aplicados.
                 @else
                     <p class="mb-3">Todavia no hay clientes registrados.</p>

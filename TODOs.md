@@ -131,12 +131,12 @@ Regla central del MVP: la IA no confirma pedidos automaticamente; todo pedido ge
 
 ## Fase 8 - Panel Interno
 
-- [ ] Completar dashboard con metricas reales.
-- [ ] Completar listado de clientes con filtros.
-- [ ] Completar listado de pedidos con filtros.
-- [ ] Completar historial de mensajes.
-- [ ] Completar configuracion de recordatorios.
-- [ ] Completar configuracion basica de mensajeria (Telegram/WhatsApp) e IA.
+- [x] Completar dashboard con metricas reales.
+- [x] Completar listado de clientes con filtros.
+- [x] Completar listado de pedidos con filtros.
+- [x] Completar historial de mensajes.
+- [x] Completar configuracion de recordatorios.
+- [x] Completar configuracion basica de mensajeria (Telegram/WhatsApp) e IA.
 
 ## Fase 9 - Seguridad, Logs Y QA
 
