@@ -4,7 +4,7 @@ Estos agentes ayudan a desarrollar el MVP de preventa por WhatsApp/Telegram con 
 
 ## Uso con opencode
 
-Las definiciones listas para opencode viven en `.opencode/agents/*.md` (formato markdown con frontmatter) y se registran en `opencode.json`.
+Las definiciones de los agentes viven en `.opencode/agents/*.md` (formato markdown con frontmatter) y se registran en `opencode.json`.
 
 Desde la sesion de opencode puedes invocarlos manualmente con `@`:
 
@@ -18,8 +18,6 @@ Desde la sesion de opencode puedes invocarlos manualmente con `@`:
 - `@docs-agent`
 
 Tambien quedan disponibles como subagentes para que el agente primario (build/plan) los invoque automaticamente segun la tarea.
-
-Los archivos en este directorio (`.agents/*.md`) son la fuente conceptual: si quieres ajustar un agente, edita el archivo correspondiente en `.opencode/agents/` y, si quieres, refleja el cambio aqui como documentacion.
 
 ## Reglas comunes
 

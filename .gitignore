@@ -1,0 +1,14 @@
+# OS / editors
+.DS_Store
+Thumbs.db
+*.log
+
+# Local databases / artifacts
+app/preventa
+*.sqlite
+*.sqlite3
+
+# Environment
+.env
+.env.*
+!.env.example

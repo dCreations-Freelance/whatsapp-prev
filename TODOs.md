@@ -140,13 +140,13 @@ Regla central del MVP: la IA no confirma pedidos automaticamente; todo pedido ge
 
 ## Fase 9 - Seguridad, Logs Y QA
 
-- [ ] Revisar middleware `auth` en rutas privadas.
-- [ ] Anadir logs para WhatsApp, IA y scheduler.
-- [ ] Manejar errores externos sin romper el flujo.
-- [ ] Revisar que no haya secretos en codigo.
-- [ ] Ejecutar tests criticos.
-- [ ] Ejecutar build frontend.
-- [ ] Ejecutar Pint.
+- [x] Revisar middleware `auth` en rutas privadas.
+- [x] Anadir logs para WhatsApp, IA y scheduler.
+- [x] Manejar errores externos sin romper el flujo.
+- [x] Revisar que no haya secretos en codigo.
+- [x] Ejecutar tests criticos.
+- [x] Ejecutar build frontend.
+- [x] Ejecutar Pint.
 
 ## Fuera Del MVP
 

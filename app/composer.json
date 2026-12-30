@@ -1,9 +1,9 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "dcreations-freelance/whatsapp-prev",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
-    "keywords": ["laravel", "framework"],
+    "description": "WhatsApp/Telegram recurring-order reminder system with AI-assisted order review (Laravel).",
+    "keywords": ["laravel", "whatsapp", "telegram", "reminders", "ai"],
     "license": "MIT",
     "require": {
         "php": "^8.3",
